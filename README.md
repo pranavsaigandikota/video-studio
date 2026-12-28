@@ -2,11 +2,13 @@
 
 **Type a story idea, get a short film with voices, lip sync and sound. Everything runs on your own PC.** Video Studio writes the script, casts the people, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
 
+[![Tests](https://github.com/pranavsaigandikota/video-studio/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pranavsaigandikota/video-studio/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/pranavsaigandikota/video-studio)](https://github.com/pranavsaigandikota/video-studio/releases/latest)
 [![MIT licence](https://img.shields.io/github/license/pranavsaigandikota/video-studio)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![Runs locally](https://img.shields.io/badge/runs-on%20your%20PC-2ea44f)
 
-**[Download](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
+**[Download for Windows](https://github.com/pranavsaigandikota/video-studio/releases/latest/download/Video-Studio-Setup.exe)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
 
 [![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](docs/the-toaster.gif)](https://github.com/pranavsaigandikota/video-studio/raw/main/docs/the-toaster.mp4)
 
@@ -20,9 +22,9 @@
 
 You need Windows 10 or 11, internet for the setup, and about 150 GB of free space (220 GB with every option). You also need a free Hugging Face account for one of the models, LTX-2.5.
 
-1. **[Download the ZIP](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip)** and unpack it on a disk with enough space, best a fast SSD.
-2. Double-click **Set up Video Studio.bat**. It finds your graphics card, asks a few questions, and gets everything else: ComfyUI, ffmpeg, the voices, the checks, the script writer and the models.
-3. When it is done, double-click **Start Video Studio.bat**. Your browser opens the app.
+1. **[Download Video-Studio-Setup.exe](https://github.com/pranavsaigandikota/video-studio/releases/latest/download/Video-Studio-Setup.exe)** and run it. Choose a folder on a disk with enough space, best a fast SSD. The program is not signed, so Windows may warn about an unknown publisher: choose **More info → Run anyway** if you trust this project. Or [download the ZIP](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip), unpack it, and double-click **Set up Video Studio.bat**.
+2. Leave the last box ticked. A setup window finds your graphics card, asks a few questions, and gets everything else: ComfyUI, ffmpeg, the voices, the checks, the script writer and the models.
+3. When it is done, open **Video Studio** from the Start menu, or double-click **Start Video Studio.bat** in the folder. Your browser opens the app.
 
 The download is about 130 GB, so it can take hours. You can close the window at any time: the next run carries on where it stopped. Every model file is compared with its known checksum.
 
@@ -30,9 +32,9 @@ The download is about 130 GB, so it can take hours. You can close the window at 
 
 | Question | What to answer |
 |---|---|
-| Do you want MiniMax H3 too? (43 GB) | It films the most natural shots, but its [licence](#licences) leaves out the US, the EU, the UK and South Korea. Say no if you are there. |
+| Are you outside those places, and do you want H3 too? (43 GB) | MiniMax H3 films the most natural shots, but its [licence](#licences) leaves out the US, the EU, the UK and South Korea. Say no if you are there. |
 | Do you want to swap people in your own videos? (27 GB) | Only for the second tool. You can run the setup again later. |
-| Your Hugging Face token | LTX-2.5 can only be downloaded after you accept its licence. The setup opens the page and says where to make a read token. The token is used once and not saved. |
+| Your Hugging Face token | LTX-2.5 can only be downloaded after you accept its licence. The setup shows the address of that page and says where to make a read token. The token is used once and not saved. |
 
 **Which graphics card?** The setup turns none away, but be ready for differences:
 
@@ -64,7 +66,7 @@ Every change to the setup is tried on a fresh Windows machine at GitHub: it inst
 
 **In:** anything from one sentence to a full screenplay. You can add people with a description, a photo and about 10 seconds of their voice. Lines in "quotes" are kept word for word, up to 14 words each. Everything you leave out is decided for you, or you can edit every shot before filming.
 
-**Out:** a full HD video, plus every clip and the script, in one folder per film.
+**Out:** a full HD video (720p for a draft), plus every clip and the script, in one folder per film.
 
 Every shot starts from a still picture. These four are for another film, "The Train":
 
@@ -169,7 +171,7 @@ ComfyUI can predict some of the 20 steps instead of computing them (its `Forecas
 | Highest temperature | 67°C | 67°C |
 | Sudden jumps | none | none |
 
-That is 1.75 times as fast. The two results are nearly the same picture (structural similarity 0.97, where 1.0 is identical), and predicting is now the default. Two more shots took 8 and 12 minutes instead of about 14 and 21 in an earlier film, but those weren't timed side by side. To film every step, put `"every_step": true` in the script.
+That is 1.75 times as fast. The two results are nearly the same picture (structural similarity 0.97, where 1.0 is identical), and predicting is now the default. Two more shots took 8 and 12 minutes instead of about 14 and 21 in an earlier film, but those weren't timed side by side. To film every step, add `"every_step": true` to a script file in `studio/scripts` and choose it under **Start from**.
 
 `Run cooler.bat` limits the card to 200 W. Filming then stays at 64–67°C instead of 73–74°C, and takes about 15% longer.
 
@@ -186,7 +188,7 @@ Measured on 28 December 2026 on the same PC (RTX 4070 Ti SUPER with 16 GB, i9-14
 
 A draft's faces are rougher and its mouths open wider. Use it to see whether the story, the people and the camera angles work, then film it again in Best.
 
-A draft is not ten times as fast, because filming is only part of the work. Of those 27 minutes, the four shots took 7, the script 3, the voices and room sounds 4, and the opening pictures with their checks 11. One of those pictures waited six and a half minutes for its model to load, and the cause hasn't been found. In two draft films, the app listed mistakes under 3 of the 8 shots.
+A draft is not ten times as fast, because filming is only part of the work. Of those 27 minutes, the four shots took 7, the script 3 (it varies from 1 to 5), the voices and room sounds 4, and the opening pictures with their checks 11. One of those pictures waited six and a half minutes for its model to load, and the cause hasn't been found. In two draft films, the app listed mistakes under 3 of the 8 shots.
 
 **With less memory on the card.** No smaller card was at hand, so part of the 16 GB card was filled by another program and one 4-second shot was filmed alone:
 
@@ -380,7 +382,7 @@ Double-click **Stop Video Studio.bat**, then start again.
 <details>
 <summary><b>"The script writer isn't answering"</b></summary>
 
-Open Ollama from the Start menu, then press **Continue**. `ollama list` should show `qwen3.8:27b` and `qwen3-vl:8b-instruct`.
+Open Ollama from the Start menu, then press **Continue**. `ollama list` should show `qwen3-vl:8b-instruct` and the script writer the setup chose for your card: `qwen3.8:27b` with 16 GB, `gemma4:12b` with 11 to 15 GB, and none below that.
 
 </details>
 

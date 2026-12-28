@@ -126,13 +126,17 @@ function addCast(p = {}) {
     field("Recording of the voice, about 10 seconds of clear speech (optional)", "sample", "", "input", { type: "file", accept: "audio/*,video/*" }), remover(box));
   $("#cast").append(box);
 }
+// what the form shows; everything else the script writer decided (which side a close-up is on, the gesture, the seed) travels along unseen
+const SHOT = ["place", "cast", "behind", "set", "action", "camera", "lines", "sound", "seconds"], TOP = ["title", "look", "delivery", "cast", "shots", "draft"];
+const rest = (d, shown) => Object.fromEntries(Object.entries(d).filter(([k]) => !shown.includes(k)));
 function addShot(s = {}) {
   const box = el("fieldset", { className: "shot" }, el("legend", { textContent: "Shot" }));
+  box.extra = rest(s, SHOT);
   box.append(field("Place", "place", s.place, "textarea"), field("Who is in it (names, separated by commas)", "cast", (s.cast || []).join(", ")),
     field("Seen only from behind (names, optional)", "behind", (s.behind || []).join(", ")), field("Set name, the same for every side of one room (optional)", "set", s.set),
     field("Action", "action", s.action, "textarea"), field("Camera", "camera", s.camera),
     field("Dialogue, one line each, as Name: words. Add how it is said if you like: Name (speaks dryly): words. For a voice-over, Name (narrating): words", "lines", (s.lines || []).map(l => `${l.who}${l.offscreen ? " (narrating)" : l.how ? ` (${l.how})` : ""}: ${l.text}`).join("\n"), "textarea"),
-    field("Sound", "sound", s.sound), field("Seconds", "seconds", s.seconds || 5, "input", { type: "number", min: 2, max: 12 }), remover(box));
+    field("Sound", "sound", s.sound), field("Seconds", "seconds", s.seconds || 5, "input", { type: "number", min: 2, max: 10 }), remover(box));
   $("#shots").append(box);
 }
 $("#add-cast").onclick = () => addCast(); $("#add-shot").onclick = () => addShot();
@@ -146,9 +150,11 @@ $("#add-idea-person").onclick = () => {
 
 $("#scene").onsubmit = async e => {
   e.preventDefault(); const f = e.target, data = new FormData(), people = [...document.querySelectorAll(".person")];
-  const script = { title: f.title.value, look: f.look.value, delivery: f.delivery.value, draft: f.speed.value === "draft",
+  const script = { ...(fill.extra || {}), title: f.title.value, look: f.look.value, delivery: f.delivery.value, draft: f.speed.value === "draft",
     cast: people.map(b => ({ prop: val(b, "kind") === "prop", name: val(b, "name"), look: val(b, "look"), short: val(b, "short"), voice: val(b, "voice") })),
-    shots: [...document.querySelectorAll(".shot")].map(b => ({ place: val(b, "place"), cast: val(b, "cast").split(",").map(x => x.trim()).filter(Boolean),
+    // a close-up's side only means something while one person is in the shot
+    shots: [...document.querySelectorAll(".shot")].map(b => ({ ...rest(b.extra || {}, val(b, "cast").split(",").filter(x => x.trim()).length === 1 ? [] : ["close"]),
+      place: val(b, "place"), cast: val(b, "cast").split(",").map(x => x.trim()).filter(Boolean),
       behind: val(b, "behind").split(",").map(x => x.trim()).filter(Boolean), set: val(b, "set"), action: val(b, "action"), camera: val(b, "camera"), sound: val(b, "sound"), seconds: +val(b, "seconds"),
       lines: val(b, "lines").split("\n").filter(l => l.includes(":")).map(l => { const who = l.slice(0, l.indexOf(":")).trim();
         const how = (who.match(/\(([^)]*)\)$/) || [])[1] || "", off = /^narrating$/i.test(how); return { who: who.replace(/\s*\([^)]*\)$/, ""), offscreen: off, how: off ? "" : how, text: l.slice(l.indexOf(":") + 1).trim() }; }) })) };
@@ -159,7 +165,7 @@ $("#scene").onsubmit = async e => {
 };
 $("#idea").onsubmit = async e => {
   e.preventDefault(); const f = e.target, make = e.submitter?.value !== "write", note = $("#idea-note"), buttons = f.querySelectorAll("button");
-  buttons.forEach(b => b.disabled = true); note.textContent = "Writing the script. This takes about a minute.";
+  buttons.forEach(b => b.disabled = true); note.textContent = "Writing the script. This takes a few minutes.";
   try {
     const people = [...document.querySelectorAll(".idea-person")].filter(b => val(b, "name"));
     if (make) {
@@ -171,7 +177,7 @@ $("#idea").onsubmit = async e => {
       note.textContent = "It's in the queue under Your videos. The script is written first, then every shot is filmed, checked and joined.";
     } else {
       const script = await send("/api/write", { idea: f.idea.value, seconds: +f.seconds.value, people: people.map(b => ({ name: val(b, "name"), about: val(b, "about") })) }, true);
-      fill(script); $("#example").value = "";
+      fill(script, true); $("#example").value = ""; $("#scene").speed.value = f.speed.value;
       // carry photos and recordings over to the matching person in the form below
       for (const from of people) for (const to of document.querySelectorAll(".person")) if (val(to, "name").toLowerCase() === val(from, "name").toLowerCase())
         for (const key of ["photo", "sample"]) { const file = from.querySelector(".f-" + key).files[0]; if (file) { const d = new DataTransfer(); d.items.add(file); to.querySelector(".f-" + key).files = d.files; } }
@@ -231,7 +237,8 @@ async function refresh() {
     shown.set(j.id, { key, node });
   });
 }
-function fill(d) {
+function fill(d, written) {
+  fill.extra = rest(d, written ? TOP : [...TOP, "seed"]);  // an example gets a new seed each time; a script written from your idea keeps its own
   const f = $("#scene"); f.title.value = d.title || ""; f.look.value = d.look || ""; f.delivery.value = d.delivery || "";
   $("#cast").replaceChildren(); $("#shots").replaceChildren(); (d.cast || [{}]).forEach(addCast); (d.shots || [{}]).forEach(addShot);
 }

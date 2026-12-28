@@ -1,5 +1,7 @@
 The first release with a setup program.
 
+**0.1.1** fixes the page: a script made with **Only write the script** now keeps its Draft choice, the side of each close-up and its seed when you press **Make the scene**.
+
 **To install:** download `Video-Studio-Setup.exe` below and run it. It is not signed, so Windows may warn about an unknown publisher: choose **More info → Run anyway** if you trust this project. The setup then downloads the programs and the models (about 130 GB) and carries on where it stopped if you close it.
 
 **New since the first upload**
