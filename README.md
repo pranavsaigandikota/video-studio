@@ -120,15 +120,16 @@ Each check was tried on real mistakes from earlier films and on mistakes made on
 | Mistake | Caught | False alarms |
 |---|---|---|
 | Sudden cut inside a shot | 28 of 28 | 0 of 39 |
-| One wrong word in a line | 51 of 51 | 3 of 17 |
+| One wrong word in a line | 53 of 53 | 1 of 15 |
 | Lips that stay shut while the voice speaks | 17 of 17 | 0 of 17 |
 | Talking in a silent shot | 34 of 35 | 0 of 7 |
 | Too many or too few people | 103 of 103 | 2 of 103 |
 | Someone looking into the camera | 18 of 18 | 0 of 68 |
 | A third hand | 5 of 6 | 0 of 102 |
+| The wrong person in a role | **38 of 96** | 9 of 141 |
 | The same person twice | **1 of 5** | 0 of 51 |
 
-These numbers are flattering. All of the material came from this one PC, some limits were set using part of it, and small counts say little: 5 of 6 fits a true rate anywhere between 44% and 97%. The check for the same person twice is weak, so look out for that yourself. [All ranges and misses](docs/evaluation.json), measured with `studio/evaluate.py`.
+These numbers are flattering. All of the material came from this one PC, some limits were set using part of it, and small counts say little: 5 of 6 fits a true rate anywhere between 44% and 97%. The last two checks are weak. The wrong person is mostly missed when two people have similar hair, skin tone and sleeves, so look out for both yourself. [All ranges and misses](docs/evaluation.json), measured with `studio/evaluate.py`.
 
 ### Choosing the video model
 
@@ -139,18 +140,25 @@ The same shots were filmed with both models, using the same recorded line. This 
 | Where people look | At each other | They drift towards the camera |
 | Skin and walls | Sharper | A bit softer |
 | Size | 1344x768 | 1920x1080 |
-| Time for a 5-second shot | About 13 minutes | About 6 minutes |
+| Time for a 5-second shot | About 13 minutes (8 with the [step prediction](#speed-and-heat) added later) | About 6 minutes |
 
 H3 looked more natural, so the app uses it when it is installed. LTX-2.5 is the fallback, and it also makes the laughs and room sounds.
 
 ### Speed and heat
 
-Measured on an RTX 4070 Ti SUPER (16 GB) with 64 GB of memory:
+Measured on an RTX 4070 Ti SUPER (16 GB) with 64 GB of memory, filming with MiniMax H3.
 
-| Power limit | Temperature while filming | Time per short shot |
+ComfyUI can predict some of the 20 steps instead of computing them (its `ForecastCache` node). One 5-second shot, filmed both ways with the same seed at 200 W:
+
+| | Every step computed | Some steps predicted |
 |---|---|---|
-| 285 W (normal) | 73–74°C | About 13 minutes |
-| 200 W (`Run cooler.bat`) | 64–66°C | About 15 minutes |
+| Time | 14 min 40 s | **8 min 22 s** |
+| Highest temperature | 67°C | 67°C |
+| Sudden jumps | none | none |
+
+That is 1.75 times as fast. The two results are nearly the same picture (structural similarity 0.97, where 1.0 is identical), and predicting is now the default. Two more shots took 8 and 12 minutes instead of about 14 and 21 in an earlier film, but those weren't timed side by side. To film every step, put `"every_step": true` in the script.
+
+`Run cooler.bat` limits the card to 200 W. Filming then stays at 64–67°C instead of 73–74°C, and takes about 15% longer.
 
 ## Where it stands
 
@@ -163,7 +171,7 @@ Four short films of 15 to 30 seconds are finished. **None of them is fully hands
 **Known weak points**
 - Rooms can change slightly between shots: a cabinet gets taller, a clock appears.
 - Close-up backgrounds are softer than the rest.
-- The same person appearing twice is usually missed.
+- The same person appearing twice, and two similar people trading places, are usually missed.
 - A single floating hand can slip past the hand check.
 - No check can tell whether a voice or a movement *feels* natural. Watch the film, and press **Redo shot** where it doesn't.
 
@@ -392,4 +400,4 @@ If you share a film, say that it was made with AI.
 - [WanGP](https://github.com/deepbeepmeep/WanGP) has a Showrunner that also goes from an idea to a film on your own card. It is much bigger, supports many more models and has far more users.
 - [Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.
 
-Video Studio is for you if you care most about what happens after the first take: it counts hands, compares each person with their description, looks at the lips in loud and quiet moments, films bad shots again, and publishes how often each check is right.
+Video Studio is for you if you care most about what happens after the first take: it counts hands and people, looks at the lips in loud and quiet moments, films bad shots again, and publishes how often each check is right.

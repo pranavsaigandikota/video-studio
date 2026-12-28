@@ -18,23 +18,21 @@
  },
  "words": {
   "what": "one wrong word in a spoken line",
-  "bad": 51,
-  "caught": 51,
+  "bad": 53,
+  "caught": 53,
   "caught_range": [
    0.93,
    1.0
   ],
-  "good": 17,
-  "false_alarms": 3,
+  "good": 15,
+  "false_alarms": 1,
   "false_alarm_range": [
-   0.06,
-   0.41
+   0.01,
+   0.3
   ],
   "missed": [],
   "wrongly_failed": [
-   "26d1/2-0",
-   "2f26/1-0",
-   "2f26/2-0"
+   "26d1/2-0"
   ]
  },
  "voices": {
@@ -150,5 +148,91 @@
   ],
   "missed": [],
   "wrongly_failed": []
+ },
+ "person": {
+  "what": "the wrong person in a role",
+  "bad": 96,
+  "caught": 38,
+  "caught_range": [
+   0.3,
+   0.5
+  ],
+  "good": 141,
+  "false_alarms": 9,
+  "false_alarm_range": [
+   0.03,
+   0.12
+  ],
+  "missed": [
+   "20261226-214356-7f5d/still_000.png Margo instead of Dev",
+   "20261226-214356-7f5d/still_000.png Dev instead of Margo",
+   "20261226-215546-e3ab/still_005.png Margo instead of Dev",
+   "20261226-215546-e3ab/still_005.png Dev instead of Margo",
+   "20261226-215546-e3ab/still_007.png Margo instead of Dev",
+   "20261226-215546-e3ab/still_016.png Margo instead of Dev",
+   "20261226-215546-e3ab/still_016.png Dev instead of Margo",
+   "20261226-215927-3a31/still_005.png Margo instead of Dev",
+   "20261226-215927-3a31/still_005.png Dev instead of Margo",
+   "20261226-215927-3a31/still_007.png Margo instead of Dev",
+   "20261226-215927-3a31/still_016.png Margo instead of Dev",
+   "20261226-215927-3a31/still_016.png Dev instead of Margo",
+   "20261226-222241-b4f2/still_000.png Odalys instead of Femi",
+   "20261226-222241-b4f2/still_000.png Femi instead of Odalys",
+   "20261226-222241-b4f2/still_005.png Femi instead of Odalys",
+   "20261226-222715-9a31/still_000.png Femi instead of Odalys",
+   "20261226-224019-36a5/still_000.png Claire instead of Martin",
+   "20261226-224019-36a5/still_000.png Martin instead of Claire",
+   "20261226-224019-36a5/still_001.png Claire instead of Martin",
+   "20261226-224019-36a5/still_001.png Martin instead of Claire",
+   "20261226-224019-36a5/still_002.png Claire instead of Martin",
+   "20261226-224019-36a5/still_002.png Martin instead of Claire",
+   "20261226-224019-36a5/still_005.png Claire instead of Martin",
+   "20261226-224019-36a5/still_005.png Martin instead of Claire",
+   "20261226-224613-b816/still_000.png Claire instead of Martin",
+   "20261226-224613-b816/still_000.png Martin instead of Claire",
+   "20261226-224613-b816/still_001.png Claire instead of Martin",
+   "20261226-224613-b816/still_001.png Martin instead of Claire",
+   "20261226-224613-b816/still_002.png Claire instead of Martin",
+   "20261226-224613-b816/still_002.png Martin instead of Claire",
+   "20261226-224613-b816/still_004.png Claire instead of Martin",
+   "20261226-224613-b816/still_004.png Martin instead of Claire",
+   "20261226-224613-b816/still_005.png Claire instead of Martin",
+   "20261226-224613-b816/still_005.png Martin instead of Claire",
+   "20261226-231116-b676/still_000.png Nora instead of Felix",
+   "20261226-234123-5a78/still_000.best.png Claire instead of Martin",
+   "20261226-234123-5a78/still_000.best.png Martin instead of Claire",
+   "20261226-234123-5a78/still_001.best.png Claire instead of Martin",
+   "20261226-234123-5a78/still_001.best.png Martin instead of Claire",
+   "20261226-234123-5a78/still_002.best.png Claire instead of Martin",
+   "20261226-234123-5a78/still_002.best.png Martin instead of Claire",
+   "20261226-234123-5a78/still_004.best.png Claire instead of Martin",
+   "20261226-234123-5a78/still_004.best.png Martin instead of Claire",
+   "20261226-234123-5a78/still_005.best.png Claire instead of Martin",
+   "20261226-234123-5a78/still_005.best.png Martin instead of Claire",
+   "20261226-234504-7c60/still_000.best.png Claire instead of Martin",
+   "20261226-234504-7c60/still_000.best.png Martin instead of Claire",
+   "20261226-234504-7c60/still_002.best.png Claire instead of Martin",
+   "20261226-234504-7c60/still_002.best.png Martin instead of Claire",
+   "20261226-234504-7c60/still_005.best.png Claire instead of Martin",
+   "20261226-234504-7c60/still_005.best.png Martin instead of Claire",
+   "20261226-234805-0b5d/still_000.png Claire instead of Martin",
+   "20261226-234805-0b5d/still_000.png Martin instead of Claire",
+   "20261226-234805-0b5d/still_002.png Claire instead of Martin",
+   "20261226-234805-0b5d/still_002.png Martin instead of Claire",
+   "20261226-234805-0b5d/still_005.png Claire instead of Martin",
+   "20261226-234805-0b5d/still_005.png Martin instead of Claire",
+   "20261227-041607-6228/still_001.png Elena"
+  ],
+  "wrongly_failed": [
+   "20261226-215546-e3ab/still_006.png Dev",
+   "20261226-215546-e3ab/still_007.png Dev",
+   "20261226-215546-e3ab/still_009.png Dev",
+   "20261226-215546-e3ab/still_018.png Dev",
+   "20261226-215927-3a31/still_006.png Dev",
+   "20261226-215927-3a31/still_007.png Dev",
+   "20261226-215927-3a31/still_009.png Dev",
+   "20261226-215927-3a31/still_018.png Dev",
+   "20261226-231116-b676/still_000.png Felix"
+  ]
  }
 }

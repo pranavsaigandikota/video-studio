@@ -27,5 +27,5 @@ The tests need ffmpeg on the PATH. We run them with Python 3.13. A small stand-i
 ## Good places to start
 
 - Try the setup on a card with 8 or 12 GB, or on AMD or Intel, and write down what happens.
-- Make the "same person twice" check better. It catches 1 of 5.
+- Make the "same person twice" check (1 of 5 caught) or the "wrong person" check (38 of 96) better.
 - Add an example script to `studio/scripts`.
