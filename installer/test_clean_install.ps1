@@ -23,7 +23,10 @@ Invoke-Checked "A second run has nothing left to do" {
     if (((Get-Date) - $began).TotalSeconds -gt 120) { throw "The second run did work again" }
 }
 Invoke-Checked "ComfyUI starts, and knows the models folder" {
-    $out = & $python -s app\ComfyUI_windows_portable\ComfyUI\main.py --cpu --quick-test-for-ci 2>&1 | Out-String
+    # through cmd: Windows PowerShell turns the first line a program writes to its error stream into a failure
+    $log = "$env:TEMP\comfy-start.log"
+    cmd /c "`"$python`" -s app\ComfyUI_windows_portable\ComfyUI\main.py --cpu --quick-test-for-ci > `"$log`" 2>&1"
+    $out = Get-Content $log -Raw
     if ($out -notmatch [regex]::Escape("models")) { Write-Host $out; throw "ComfyUI said nothing about the models folder" }
 }
 Invoke-Checked "The speech check hears words" {
