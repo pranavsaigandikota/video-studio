@@ -180,7 +180,9 @@ All files end in `.safetensors`.
 
 ## Licences
 
-No models, films, photos or voices are in this repository. Each model has its own licence, so read them before you use or share anything.
+The code in this repository is under the [MIT licence](LICENSE): use and change it freely, and keep the copyright notice.
+
+That does not cover the AI models. No models, films, personal photos or voices are in this repository. Each model has its own licence, so read them before you use or share anything.
 
 - **MiniMax H3** [does not allow](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) use in the US, the EU, the UK or South Korea, or showing what it makes there. That is why there is no finished film on this page. Without the H3 files, the app films with LTX-2.5.
 - **LTX-2.5** and **DramaBox** use Lightricks' community licences. DramaBox is no longer maintained by its makers.
