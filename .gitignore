@@ -1,0 +1,16 @@
+# Everything is left out unless it is listed here. The folder also holds about 160 GB of models, private photos and
+# voice recordings (uploads, input), and films that MiniMax H3's licence does not allow to be shown everywhere.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/HOW TO USE.md
+!/Start Video Studio.bat
+!/Stop Video Studio.bat
+!/Run cooler.bat
+!/docs/
+!/studio/
+__pycache__/
+*.pyc
+# made by the app on first use
+/studio/sounds/

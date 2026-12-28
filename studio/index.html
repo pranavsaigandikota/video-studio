@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Studio</title>
+<style>
+  :root { color-scheme: light dark;
+    --bg: light-dark(#f3f4f1, #15181a); --panel: light-dark(#fff, #1e2326); --ink: light-dark(#1b2022, #e8ebe8);
+    --soft: light-dark(#5b6568, #9aa5a6); --line: light-dark(#d5dad6, #343c40); --accent: light-dark(#0f5f63, #6cc4c1);
+    --on-accent: light-dark(#fff, #0d1a1b); --bad: light-dark(#a5301f, #f0917f); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 20px; margin: 0; } h2 { font-size: 17px; margin: 0 0 12px; } h3 { font-size: 15px; margin: 0; }
+  main { display: grid; grid-template-columns: minmax(320px, 520px) minmax(0, 1fr); gap: 24px; padding: 24px; max-width: 1500px; margin: auto; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
+  [role=tablist] { display: flex; gap: 4px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); } button:disabled { opacity: .5; cursor: default; }
+  button.main, [role=tab][aria-selected=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  form, .job { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  form { display: grid; gap: 14px; align-content: start; } form[hidden] { display: none; }
+  label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; } label small, .hint { font-weight: 400; color: var(--soft); font-size: 13px; margin: 0; }
+  label.tick { display: flex; gap: 10px; align-items: start; font-weight: 400; } label.tick input { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+  input, textarea, select { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  textarea { min-height: 64px; resize: vertical; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; margin: 0; min-width: 0; } legend { font-weight: 600; padding: 0 6px; }
+  #jobs { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .job { display: grid; gap: 12px; min-width: 0; } .top { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; }
+  .job p { margin: 0; overflow-wrap: anywhere; } .failed { color: var(--bad); }
+  video, .strip img { width: 100%; border-radius: 6px; background: #000; display: block; }
+  .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } .strip figure { margin: 0; display: grid; gap: 6px; }
+  progress { width: 100%; accent-color: var(--accent); } .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  #status { color: var(--soft); font-size: 14px; } #error:empty { display: none; } #error { color: var(--bad); padding: 0 24px; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Video Studio</h1>
+  <div role="tablist" aria-label="Pipelines">
+    <button role="tab" id="tab-scene" aria-controls="scene" aria-selected="true">Make a scene</button>
+    <button role="tab" id="tab-swap" aria-controls="swap" aria-selected="false">Swap a person</button>
+  </div>
+  <span id="status" role="status">Connecting</span>
+</header>
+<p id="error" role="alert"></p>
+<main>
+  <div>
+    <form id="idea" aria-labelledby="idea-title">
+      <h2 id="idea-title" style="margin:0">Start with an idea</h2>
+      <label>What should the video be? <textarea name="idea" style="min-height:120px" required placeholder="A sitcom scene: two flatmates argue about who broke the kettle, and the third one quietly has the answer."></textarea><small>One sentence is enough. You can also paste a whole story or screenplay: who is in it, where, the mood, what happens in each scene. Put lines you want word for word in "quotes". Everything you leave out is decided for you.</small></label>
+      <fieldset><legend>Your own people (optional)</legend><div id="idea-people" style="display:grid;gap:12px"></div><button type="button" id="add-idea-person">Add a person</button>
+        <small>Give a name, and any of: a few words about them, a photo, a voice recording. People you don't add are invented to fit the story.</small></fieldset>
+      <label class="tick"><input type="checkbox" name="consent" value="yes"> <span>Any photos and recordings I added are of me, or of people who agreed to this.</span></label>
+      <label>Length <select name="seconds"><option value="15">About 15 seconds</option><option value="30" selected>About 30 seconds</option><option value="60">About 1 minute</option><option value="120">About 2 minutes</option></select></label>
+      <div class="actions"><button class="main" name="go" value="make">Write it and make the video</button><button name="go" value="write">Only write the script</button></div>
+      <p class="hint" id="idea-note" role="status">To read or change the script before filming, choose "Only write the script". It fills in the form below.</p>
+    </form>
+    <form id="scene" role="tabpanel" aria-labelledby="tab-scene" style="margin-top:24px">
+      <label>Start from <select id="example"></select><small>Picking one replaces what's in the form.</small></label>
+      <label>Title <input name="title" required></label>
+      <label>Look and mood <textarea name="look"></textarea></label>
+      <label>How people talk <input name="delivery" placeholder="in a relaxed, natural conversational tone"><small>Leave empty for a low, calm murmur. Don't describe mouths: it makes people exaggerate.</small></label>
+      <fieldset><legend>Cast</legend><div id="cast" style="display:grid;gap:12px"></div><button type="button" id="add-cast">Add a person or object</button></fieldset>
+      <fieldset><legend>Shots</legend><div id="shots" style="display:grid;gap:12px"></div><button type="button" id="add-shot">Add a shot</button></fieldset>
+      <label class="tick"><input type="checkbox" name="consent" value="yes"> <span>Any photos and recordings I added are of me, or of people who agreed to this.</span></label>
+      <button class="main">Make the scene</button>
+    </form>
+    <form id="swap" role="tabpanel" aria-labelledby="tab-swap" hidden>
+      <label>Clip <input type="file" name="clip" accept="video/*" required></label>
+      <label>Photo of the new person <input type="file" name="photo" accept="image/*" required><small>Sharp, well lit, facing the camera, waist up or full body.</small></label>
+      <label>Who should be replaced? <input name="who" placeholder="man in the white shirt" required><small>Describe them the way you'd point them out to a friend.</small></label>
+      <label>What happens in the clip? <textarea name="prompt" placeholder="A man in a white shirt sings to the camera on a rooftop at sunset."></textarea></label>
+      <div class="row">
+        <label>Start (sec) <input type="number" name="start" value="0" min="0" step="0.1"></label>
+        <label>Length (sec) <input type="number" name="seconds" value="5" min="1" step="0.5"></label>
+        <label>Frames/sec <select name="fps"><option>16</option><option selected>24</option><option>30</option></select></label>
+      </div>
+      <div class="row">
+        <label>Size <select name="quality"><option value="512p">512p, quicker</option><option value="704p">704p, sharper</option></select></label>
+        <label>Quality <select name="speed"><option value="fast">Fast, 6 steps</option><option value="full">Full, 40 steps</option></select></label>
+        <label>Seed <input type="number" name="seed" value="42" min="0"></label>
+      </div>
+      <label class="tick"><input type="checkbox" name="consent" value="yes" required> <span>The photo is of me, or of someone who agreed to this.</span></label>
+      <button class="main">Check who gets replaced</button>
+      <p class="hint">You'll see a quick preview first. The slow render starts only when you say so. The clip's own sound is kept.</p>
+    </form>
+  </div>
+  <section aria-labelledby="queue-title"><h2 id="queue-title">Your videos</h2><div id="jobs"></div></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
+const fail = m => { $("#error").textContent = m || ""; };
+
+async function send(url, body, json) {
+  fail();
+  const r = await fetch(url, { method: "POST", body: json ? JSON.stringify(body) : body });
+  const d = await r.json().catch(() => ({ error: "The app didn't answer properly." }));
+  if (!r.ok) { fail(d.error); throw new Error(d.error); }
+  refresh(); return d;
+}
+
+for (const name of ["scene", "swap"]) $("#tab-" + name).onclick = () => {
+  $("#idea").hidden = name !== "scene";
+  for (const n of ["scene", "swap"]) { $("#" + n).hidden = n !== name; $("#tab-" + n).setAttribute("aria-selected", n === name); }
+};
+
+const field = (label, key, value = "", tag = "input", extra = {}) => el("label", {}, label, Object.assign(el(tag, extra), { value, className: "f-" + key }));
+const val = (box, key) => box.querySelector(".f-" + key).value.trim();
+const remover = box => el("button", { type: "button", textContent: "Remove", onclick: () => box.remove() });
+
+function addCast(p = {}) {
+  const box = el("fieldset", { className: "person" }, el("legend", { textContent: "Person or object" }));
+  const kind = field("Type", "kind", undefined, "select");
+  kind.querySelector("select").append(el("option", { value: "person", textContent: "Person" }), el("option", { value: "prop", textContent: "Object that must stay the same" }));
+  kind.querySelector("select").value = p.prop ? "prop" : "person";
+  box.append(kind, field("Name", "name", p.name), field("Appearance and clothes", "look", p.look, "textarea"),
+    field("Short description for speaking shots", "short", p.short), field("Voice", "voice", p.voice),
+    field("Photo (optional)", "photo", "", "input", { type: "file", accept: "image/*" }),
+    field("Recording of the voice, about 10 seconds of clear speech (optional)", "sample", "", "input", { type: "file", accept: "audio/*,video/*" }), remover(box));
+  $("#cast").append(box);
+}
+function addShot(s = {}) {
+  const box = el("fieldset", { className: "shot" }, el("legend", { textContent: "Shot" }));
+  box.append(field("Place", "place", s.place, "textarea"), field("Who is in it (names, separated by commas)", "cast", (s.cast || []).join(", ")),
+    field("Seen only from behind (names, optional)", "behind", (s.behind || []).join(", ")), field("Set name, the same for every side of one room (optional)", "set", s.set),
+    field("Action", "action", s.action, "textarea"), field("Camera", "camera", s.camera),
+    field("Dialogue, one line each, as Name: words. Add how it is said if you like: Name (speaks dryly): words. For a voice-over, Name (narrating): words", "lines", (s.lines || []).map(l => `${l.who}${l.offscreen ? " (narrating)" : l.how ? ` (${l.how})` : ""}: ${l.text}`).join("\n"), "textarea"),
+    field("Sound", "sound", s.sound), field("Seconds", "seconds", s.seconds || 5, "input", { type: "number", min: 2, max: 12 }), remover(box));
+  $("#shots").append(box);
+}
+$("#add-cast").onclick = () => addCast(); $("#add-shot").onclick = () => addShot();
+$("#add-idea-person").onclick = () => {
+  const box = el("fieldset", { className: "idea-person" }, el("legend", { textContent: "Person" }));
+  box.append(field("Name", "name"), field("About them: looks, job, character (optional)", "about", "", "textarea"),
+    field("Photo (optional)", "photo", "", "input", { type: "file", accept: "image/*" }),
+    field("Recording of the voice, about 10 seconds of clear speech (optional)", "sample", "", "input", { type: "file", accept: "audio/*,video/*" }), remover(box));
+  $("#idea-people").append(box);
+};
+
+$("#scene").onsubmit = async e => {
+  e.preventDefault(); const f = e.target, data = new FormData(), people = [...document.querySelectorAll(".person")];
+  const script = { title: f.title.value, look: f.look.value, delivery: f.delivery.value,
+    cast: people.map(b => ({ prop: val(b, "kind") === "prop", name: val(b, "name"), look: val(b, "look"), short: val(b, "short"), voice: val(b, "voice") })),
+    shots: [...document.querySelectorAll(".shot")].map(b => ({ place: val(b, "place"), cast: val(b, "cast").split(",").map(x => x.trim()).filter(Boolean),
+      behind: val(b, "behind").split(",").map(x => x.trim()).filter(Boolean), set: val(b, "set"), action: val(b, "action"), camera: val(b, "camera"), sound: val(b, "sound"), seconds: +val(b, "seconds"),
+      lines: val(b, "lines").split("\n").filter(l => l.includes(":")).map(l => { const who = l.slice(0, l.indexOf(":")).trim();
+        const how = (who.match(/\(([^)]*)\)$/) || [])[1] || "", off = /^narrating$/i.test(how); return { who: who.replace(/\s*\([^)]*\)$/, ""), offscreen: off, how: off ? "" : how, text: l.slice(l.indexOf(":") + 1).trim() }; }) })) };
+  data.append("script", JSON.stringify(script)); data.append("consent", f.consent.checked ? "yes" : "no");
+  people.forEach((b, i) => { const p = b.querySelector(".f-photo").files[0]; if (p) data.append("cast_" + i, p);
+    const v = b.querySelector(".f-sample").files[0]; if (v) data.append("voice_" + i, v); });
+  await submit(f, "/api/scene", data);
+};
+$("#idea").onsubmit = async e => {
+  e.preventDefault(); const f = e.target, make = e.submitter?.value !== "write", note = $("#idea-note"), buttons = f.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true); note.textContent = "Writing the script. This takes about a minute.";
+  try {
+    const people = [...document.querySelectorAll(".idea-person")].filter(b => val(b, "name"));
+    if (make) {
+      const data = new FormData(); data.append("idea", f.idea.value); data.append("seconds", f.seconds.value); data.append("consent", f.consent.checked ? "yes" : "no");
+      data.append("people", JSON.stringify(people.map(b => ({ name: val(b, "name"), about: val(b, "about") }))));
+      people.forEach((b, i) => { const p = b.querySelector(".f-photo").files[0]; if (p) data.append("photo_" + i, p);
+        const v = b.querySelector(".f-sample").files[0]; if (v) data.append("sample_" + i, v); });
+      await send("/api/make", data);
+      note.textContent = "It's in the queue under Your videos. The script is written first, then every shot is filmed, checked and joined.";
+    } else {
+      const script = await send("/api/write", { idea: f.idea.value, seconds: +f.seconds.value, people: people.map(b => ({ name: val(b, "name"), about: val(b, "about") })) }, true);
+      fill(script); $("#example").value = "";
+      // carry photos and recordings over to the matching person in the form below
+      for (const from of people) for (const to of document.querySelectorAll(".person")) if (val(to, "name").toLowerCase() === val(from, "name").toLowerCase())
+        for (const key of ["photo", "sample"]) { const file = from.querySelector(".f-" + key).files[0]; if (file) { const d = new DataTransfer(); d.items.add(file); to.querySelector(".f-" + key).files = d.files; } }
+      $("#scene").consent.checked = f.consent.checked;
+      note.textContent = `"${script.title}" is ready below. Change anything you like, then press "Make the scene".`;
+    }
+  } catch (x) { fail(x.message); note.textContent = "The script wasn't written."; } finally { buttons.forEach(b => b.disabled = false); }
+};
+$("#swap").onsubmit = async e => { e.preventDefault(); await submit(e.target, "/api/swap", new FormData(e.target)); };
+async function submit(form, url, data) {
+  const b = form.querySelector("button.main"); b.disabled = true;
+  try { await send(url, data); } catch (x) { fail(x.message); } finally { b.disabled = false; }
+}
+
+const act = (j, action, body = {}) => () => send(`/api/job/${j.id}/${action}`, body, true).catch(() => {});
+const button = (text, onclick, main) => el("button", { type: "button", textContent: text, onclick, className: main ? "main" : "" });
+function card(j) {
+  const busy = j.state === "waiting" || j.state === "working", c = el("article", { className: "job" });
+  c.append(el("div", { className: "top" }, el("h3", { textContent: j.title }), el("span", { className: "hint", textContent: new Date(j.created * 1000).toLocaleString() })));
+  c.append(el("p", { textContent: j.message, className: j.state === "failed" ? "failed" : "" }));
+  if (busy) c.append(j.state === "working" && j.action === "render" && j.total ? el("progress", { max: j.total, value: j.done, ariaLabel: "Progress" }) : el("progress", { ariaLabel: "Working" }));
+  if (j.result) c.append(el("video", { src: j.result, controls: true, preload: "metadata" }));
+  if (j.state === "preview") c.append(el("div", { className: "strip" }, ...j.previews.map(src => el("img", { src, alt: "Mask showing who will be replaced" }))));
+  if (j.kind === "scene" && j.parts.some(p => p.still)) c.append(el("div", { className: "strip" }, ...j.parts.map((p, i) => el("figure", {},
+    p.clip ? el("video", { src: p.clip, controls: true, preload: "metadata" }) : p.still ? el("img", { src: p.still, alt: `Opening frame of shot ${i + 1}` }) : el("span", { className: "hint", textContent: "Not made yet" }),
+    p.note ? el("span", { className: "hint", textContent: "Worth a look: " + p.note }) : null,
+    busy ? el("span", { className: "hint", textContent: `Shot ${i + 1}` }) : button(`Redo shot ${i + 1}`, act(j, "redo", { part: i }))))));
+  const row = el("div", { className: "actions" });
+  if (busy) row.append(button("Stop", act(j, "cancel")));
+  if (j.state === "preview") row.append(button("Looks right, render it", act(j, "render"), true));
+  if (j.state === "failed" || j.state === "stopped") row.append(button("Continue", act(j, "render"), true));
+  if (j.kind === "swap" && j.state === "done") {
+    const pick = el("select", { ariaLabel: "Segment to redo from", style: "width:auto" }, ...Array.from({ length: j.total }, (_, i) => el("option", { value: i, textContent: `Segment ${i + 1}` })));
+    row.append(pick, button("Redo from here", () => act(j, "redo", { part: +pick.value })()));
+  }
+  if (j.file) row.append(el("span", { className: "hint", textContent: "Saved, with every clip, in " + (j.folder || j.file) }));
+  c.append(row); return c;
+}
+
+const shown = new Map();
+async function refresh() {
+  let s; try { s = await (await fetch("/api/state")).json(); } catch { $("#status").textContent = "The app isn't running"; return; }
+  const gaps = [...new Set([...s.missing.scene, ...s.missing.swap])];
+  $("#status").textContent = !s.comfy ? "ComfyUI is starting" : gaps.length ? `Ready, but ${gaps.length} model files are still missing` : "Ready";
+  if (s.comfy && !gaps.length && s.missing.writer.length) $("#status").textContent = "Ready. Open Ollama to write scripts from ideas";
+  if (s.heat != null) $("#status").textContent += ` \u00b7 graphics card ${Math.round(s.heat)}\u00b0C`;
+  $("#status").title = gaps.join("\n");
+  const list = $("#jobs");
+  if (!s.jobs.length) { list.replaceChildren(el("p", { className: "hint", textContent: "Nothing here yet. Videos you make will show up here." })); return; }
+  list.querySelector(":scope > p")?.remove();
+  s.jobs.forEach((j, i) => {  // redraw only cards that changed, so a playing video isn't interrupted
+    const key = JSON.stringify(j), old = shown.get(j.id);
+    if (old?.key === key) return;
+    const node = card(j); old ? old.node.replaceWith(node) : list.insertBefore(node, list.children[i] || null);
+    shown.set(j.id, { key, node });
+  });
+}
+function fill(d) {
+  const f = $("#scene"); f.title.value = d.title || ""; f.look.value = d.look || ""; f.delivery.value = d.delivery || "";
+  $("#cast").replaceChildren(); $("#shots").replaceChildren(); (d.cast || [{}]).forEach(addCast); (d.shots || [{}]).forEach(addShot);
+}
+fetch("/examples.json").then(r => r.json()).then(all => {
+  const pick = $("#example"); pick.append(el("option", { value: "", textContent: "Blank page" }));
+  for (const [key, d] of Object.entries(all)) pick.append(el("option", { value: key, textContent: d.title }));
+  pick.onchange = () => fill(all[pick.value] || {}); pick.value = all["7-false-alarm"] ? "7-false-alarm" : ""; pick.onchange();
+}).catch(() => fill({}));
+refresh(); setInterval(refresh, 2500);
+</script>
+</body>
+</html>

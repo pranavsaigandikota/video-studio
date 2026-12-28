@@ -1,0 +1,115 @@
+{
+ "title": "The Floor Between: the signature",
+ "seed": 7,
+ "look": "Naturalistic big-city crime drama at night, filmed like a real TV show. Soft motivated light, true skin tones, natural contrast, muted colours, steady exposure that never flickers or changes, shallow depth of field, fine film grain.",
+ "cast": [
+  {
+   "name": "Margo",
+   "look": "Margo Szabo, a tall white woman of 52 with a long black braid streaked with silver over one shoulder, heavy freckles, a strong hooked nose, wearing a burgundy leather coat over a charcoal roll-neck",
+   "short": "The tall woman with the long braid",
+   "voice": "a deep, flat, deadpan voice with a faint Hungarian accent"
+  },
+  {
+   "name": "Dev",
+   "look": "Dev Rautela, a lanky Indian man of 31 with a mop of loose black curls, a thin moustache and big ears, wearing a bright orange work jacket over a faded green hoodie",
+   "short": "The lanky man in the orange jacket",
+   "voice": "a quick, light, nervous voice with a Glasgow accent"
+  },
+  {
+   "name": "Case",
+   "prop": true,
+   "look": "a small hard-shell travel case in chipped sky blue enamel with rounded corners and one white rubber handle"
+  }
+ ],
+ "shots": [
+  {
+   "place": "Inside a long police evidence store, tall steel shelves of plain brown boxes on both sides. Lighting: one warm desk lamp low on the left side is the only light on people, everything beyond it falls into soft blue-grey shade.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo walks slowly away from the camera down the aisle, seen from behind, small between the shelves.",
+   "camera": "Wide shot from floor height, 24mm lens, still camera, she is right of centre.",
+   "sound": "slow footsteps on concrete, low air vent",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "Every lie in this city has a shelf number.",
+     "offscreen": true
+    }
+   ]
+  },
+  {
+   "place": "Inside a long police evidence store, tall steel shelves of plain brown boxes on both sides. Lighting: one warm desk lamp low on the left side is the only light on people, everything beyond it falls into soft blue-grey shade.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Only Margo's hand and leather sleeve are visible. Her fingers stop at an empty gap between two boxes.",
+   "camera": "Extreme close-up of the hand, 100mm lens, very shallow focus, no face in the picture.",
+   "sound": "fingertips on cardboard, low air vent",
+   "seconds": 4,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "Except mine.",
+     "offscreen": true
+    }
+   ]
+  },
+  {
+   "place": "Inside a long police evidence store, tall steel shelves of plain brown boxes on both sides. Lighting: one warm desk lamp low on the left side is the only light on people, everything beyond it falls into soft blue-grey shade.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo looks at something below the frame and slowly stops breathing. She doesn't speak.",
+   "camera": "Close-up, 40mm lens near her face, slightly below eye level, very slow push in.",
+   "sound": "low air vent, a slow clock tick",
+   "seconds": 4,
+   "lines": []
+  },
+  {
+   "place": "Inside a long police evidence store, tall steel shelves of plain brown boxes on both sides. Lighting: one warm desk lamp low on the left side is the only light on people, everything beyond it falls into soft blue-grey shade.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev stands still in the aisle with one hand on a shelf, looking past the camera.",
+   "camera": "Medium shot, 50mm lens, still camera, he is left of centre with empty shelves beside him.",
+   "sound": "low air vent, a slow clock tick",
+   "seconds": 4,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "You're here late."
+    }
+   ]
+  },
+  {
+   "place": "Inside a long police evidence store, tall steel shelves of plain brown boxes on both sides. Lighting: one warm desk lamp low on the left side is the only light on people, everything beyond it falls into soft blue-grey shade.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo looks past the camera, perfectly calm.",
+   "camera": "Close-up, 40mm lens near her face, still camera.",
+   "sound": "low air vent, a slow clock tick",
+   "seconds": 4,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "So is the paperwork."
+    }
+   ]
+  },
+  {
+   "place": "Inside a long police evidence store, tall steel shelves of plain brown boxes on both sides. Lighting: one warm desk lamp low on the left side is the only light on people, everything beyond it falls into soft blue-grey shade.",
+   "cast": [
+    "Margo",
+    "Case"
+   ],
+   "action": "Seen from behind, Margo stands still and hides the small sky blue case behind her back with both hands.",
+   "camera": "Medium shot of her back, 50mm lens, very slow push in towards the case, no face in the picture.",
+   "sound": "a slow clock tick that stops",
+   "seconds": 5,
+   "lines": []
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+# Video Studio
+
+A local app that turns a story idea into a short film with voices, lip sync and sound, on one 16 GB graphics card. It writes the script, casts the people, draws the opening pictures, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
+
+It also has a second tool that replaces one person in a clip with someone from a photo.
+
+![Four opening pictures from one short film: two people at a café table, from different camera angles](docs/opening-pictures.jpg)
+
+*Opening pictures for "The Train", drawn by the app from a short screenplay. These are the still pictures each shot starts from, not frames of the finished film ([why](#licences)).*
+
+## What goes in, what comes out
+
+**In:** anything from one sentence to a full screenplay. You can add people with a description, a photo and about 10 seconds of their voice. Lines in "quotes" are kept word for word, up to 14 words each. Everything you leave out is decided for you, or you can edit every shot before filming.
+
+**Out:** a full HD video, plus every clip and the script, in one folder per film.
+
+Only use photos and voices of yourself or people who agreed. The app asks you to confirm that.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Idea, people, photos, voices] --> B[Script and camera angles<br/>Qwen 3.8 27B]
+    B --> C[Portraits, rooms and one opening picture per shot<br/>FLUX.2 klein 4B]
+    C --> D{Picture checks}
+    D -- fails --> C
+    D -- passes --> E[Voice lines<br/>DramaBox]
+    E --> F{Right words?}
+    F -- no --> E
+    F -- yes --> G[Filming, lips follow the recording<br/>MiniMax H3 or LTX-2.5]
+    G --> H{Shot checks}
+    H -- up to two new takes --> G
+    H -- best take --> I[Join, room sound, laughs, full HD finish<br/>ffmpeg]
+```
+
+Only one model uses the graphics card at a time. The video models are larger than 16 GB even when compressed, so ComfyUI keeps part of them in normal memory.
+
+### The checks
+
+| Check | How |
+|---|---|
+| Extra people, the same person twice, looking into the camera | Qwen3-VL looks at the picture |
+| Someone has the wrong hair, skin tone or sleeves | Qwen3-VL describes them without being told who they should be, and the app compares |
+| A third hand | SAM 3.1 finds every hand and gives it to the person it touches |
+| Wrong or extra words | faster-whisper writes down what it hears, compared with the script |
+| Lips that don't move with the voice | The mouth is compared in loud and silent moments |
+| Sudden jumps inside a shot | Frame-to-frame differences |
+| Someone talks in a silent shot | faster-whisper, plus how far the words stand out from the room sound |
+| The graphics card gets hot | Pauses at 82°C, carries on at 62°C |
+
+## What went wrong, and what fixed it
+
+Most of the work was finding out why results looked fake. These are the problems that mattered most.
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Faces melted | A handheld camera made the model redraw them | Still camera, one simple action per shot |
+| It felt like AI at a glance | Everyone faced the camera and posed | Television angles: wide, over the shoulder, close-up, with people looking at each other |
+| The wrong person's mouth moved | The video model doesn't know names | People are described by how they look |
+| A voice changed from shot to shot | Each shot invented its own voice | Every line is recorded first in one voice per person, and the lips follow the recording |
+| Shots didn't match | Each opening picture was drawn separately | Later shots continue from the scene's first picture |
+| Blurry backgrounds | The instructions asked for a soft background | The whole room is asked for in focus |
+| A third hand | Pens, coins and fiddling | Plain poses, and the hand counter |
+| Pictures on papers and photos changed | Turning or handing them over while filming | Objects stay still on the table |
+| A shot cut to another view by itself | Long shots, and words that didn't match the opening picture | Shorter shots, long pauses trimmed, and a check for jumps |
+| The voice read its directions aloud ("This is flatly. It smells like a fire.") | Directions that began with "says" | They begin with "speaks", and stray words are cut off |
+| A story's photograph never appeared | The script forgot it, or the camera was too close | The script lists the objects that matter and keeps them in view |
+| A character mumbled in a silent shot | The video model makes its own sound when there is no line | A stricter instruction, a check, and a retake that follows silence |
+| The graphics driver logged errors | Programs were force-stopped at full load | `Stop Video Studio.bat` lets the current step finish first |
+
+### Choosing the video model
+
+The same shots were filmed with both models, using the same recorded line. This was judged from still frames.
+
+| | MiniMax H3 | LTX-2.5 |
+|---|---|---|
+| Where people look | At each other | They drift towards the camera |
+| Skin and walls | Sharper | A bit softer |
+| Size | 1344x768 | 1920x1080 |
+| Time for a 5-second shot | About 13 minutes | About 6 minutes |
+
+H3 looked more natural, so the app uses it when it is installed. LTX-2.5 is the fallback, and it also makes the laughs and room sounds.
+
+### Speed and heat
+
+Measured on an RTX 4070 Ti SUPER (16 GB) with 64 GB of memory:
+
+| Power limit | Temperature while filming | Time per short shot |
+|---|---|---|
+| 285 W (normal) | 73–74°C | About 13 minutes |
+| 200 W (`Run cooler.bat`) | 64–66°C | About 15 minutes |
+
+## Where it stands
+
+Four short films of 15 to 30 seconds are finished. **None of them is fully hands-off yet.** The first was scripted by hand. The app wrote the other three from an idea or a screenplay, but in two of those, opening pictures or a camera angle were changed by hand before filming, and two needed stray words cut out afterwards. The causes were then fixed in the app. The newest fixes have been tested in parts, not yet in a full film.
+
+**Works best:** two people talking in one room, all sitting or all standing.
+
+**Not tested properly yet:** outdoor scenes, walking, scenes without any dialogue, crowds and fights. Person swap has only been tried on a 4-second clip.
+
+**Known weak points**
+- Rooms can change slightly between shots: a cabinet gets taller, a clock appears.
+- Close-up backgrounds are softer than the rest.
+- A single floating hand can slip past the hand check.
+- No check can tell whether a voice or a movement *feels* natural. Watch the film, and press **Redo shot** where it doesn't.
+
+## Set it up
+
+There is no installer. This is what the app expects, on Windows with an NVIDIA card with 16 GB or more, 64 GB of memory and about 160 GB of free space. It has only been run on one PC.
+
+1. Clone this repository.
+2. Unpack [ComfyUI portable](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.50.0) (0.50.0) into `app`, so that `app\ComfyUI_windows_portable\python_embeded` exists. No add-on nodes are needed.
+3. Point ComfyUI at the `models` folder next to this readme. Save this as `extra_model_paths.yaml` in `app\ComfyUI_windows_portable\ComfyUI`, with your own path in the second line:
+
+   ```yaml
+   videostudio:
+       base_path: C:/path/to/VideoStudio/models/
+       is_default: true
+       checkpoints: checkpoints/
+       clip_vision: clip_vision/
+       diffusion_models: diffusion_models/
+       latent_upscale_models: latent_upscale_models/
+       loras: loras/
+       text_encoders: text_encoders/
+       vae: vae/
+   ```
+
+4. Put `ffmpeg` and `ffprobe` on your PATH.
+5. Download the models below into `models`, in the folder named in the table.
+6. Install [Ollama](https://ollama.com), then get the script writer and the picture checker:
+
+   ```powershell
+   ollama pull qwen3.8:27b
+   ollama pull qwen3-vl:8b-instruct
+   ```
+
+7. Install [DramaBox](https://github.com/resemble-ai/DramaBox) in `Tools\dramabox` in your user folder, or set the `DRAMABOX` environment variable to another place. The code goes in `db`, its Python environment in `env`, the [weights](https://huggingface.co/ResembleAI/Dramabox) in `w`, and [Gemma 3 12B](https://huggingface.co/unsloth/gemma-3-12b-it-bnb-4bit) in `w\gemma`.
+8. Make the two small Python environments for the checks:
+
+   ```powershell
+   uv venv tools/ears --python 3.12
+   uv pip install --python tools/ears/Scripts/python.exe faster-whisper librosa
+   tools/ears/Scripts/python.exe -c "from faster_whisper import WhisperModel; WhisperModel('small.en')"
+   uv venv tools/eyes --python 3.11
+   uv pip install --python tools/eyes/Scripts/python.exe dlib-bin face-recognition-models opencv-python-headless numpy "setuptools<80"
+   ```
+
+   Save [YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) as `tools\eyes\yunet.onnx`.
+9. Double-click **Start Video Studio.bat**. The app opens at http://127.0.0.1:8191 and lists anything that is missing. It can only be reached from the same computer.
+
+[HOW TO USE.md](HOW%20TO%20USE.md) explains the app itself.
+
+### Models
+
+| Used for | Files | Folder | Source |
+|---|---|---|---|
+| Pictures | `flux-2-klein-4b`<br>`qwen_3_4b_fp4_flux2`<br>`flux2-vae` | `diffusion_models`<br>`text_encoders`<br>`vae` | [Comfy-Org/Flux-2-Klein-4B](https://huggingface.co/Comfy-Org/Flux-2-Klein-4B) |
+| Filming, preferred | `minimax_h3_fl2va_pruned_int8_convrot`<br>`qwen3vl_32b_minimax_h3_nvfp4_awq`<br>`minimax_h3_video_vae_fp16`, `minimax_h3_audio_vae_fp32` | `diffusion_models`<br>`text_encoders`<br>`vae` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
+| Filming, fallback, and background sounds | `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot`<br>`gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot`<br>`ltx-2.5-video-vae-bf16`, `ltx-2.5-audio-vae-bf16`<br>`ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0` | `diffusion_models`<br>`text_encoders`<br>`vae`<br>`latent_upscale_models` | [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) |
+| Same, full version | `ltx-2.5-22b-dev-transformer-int8-convrot` | `diffusion_models` | [DmitryDB/LTX-2.5-ComfyUI-Quants](https://huggingface.co/DmitryDB/LTX-2.5-ComfyUI-Quants) |
+| Hand check and person swap | `sam3.1_multiplex_fp16` | `checkpoints` | [Comfy-Org/sam3.1](https://huggingface.co/Comfy-Org/sam3.1) |
+| Person swap | `wan2.1_14B_SCAIL_2_int8_convrot`<br>`wan2.1_SCAIL_2_DPO_lora_bf16` | `diffusion_models`<br>`loras` | [Comfy-Org/SCAIL-2](https://huggingface.co/Comfy-Org/SCAIL-2) |
+| Person swap | `umt5_xxl_fp8_e4m3fn_scaled`<br>`clip_vision_h`<br>`wan_2.1_vae` | `text_encoders`<br>`clip_vision`<br>`vae` | [Comfy-Org/Wan-2.1](https://huggingface.co/Comfy-Org/Wan-2.1) |
+| Person swap, fast mode | `lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16` | `loras` | [Kijai/WanVideo_comfy](https://huggingface.co/Kijai/WanVideo_comfy) |
+
+All files end in `.safetensors`.
+
+## The code
+
+| File | What it does |
+|---|---|
+| `studio/server.py`, `index.html` | The app: page, job queue, heat guard |
+| `studio/writer.py`, `brain.py` | Turns an idea into a script and camera plan, and enforces the rules learned above |
+| `studio/scene.py` | Portraits, opening pictures, filming, retakes, joining |
+| `studio/actors.py` | Speaks the lines with DramaBox |
+| `studio/checks.py`, `ears.py`, `eyes.py` | The checks |
+| `studio/swap.py` | Person swap, and the connection to ComfyUI |
+| `studio/stop_safely.py` | Closes everything without cutting off the graphics card mid-step |
+| `studio/scripts/` | Example scripts. The `make_*.py` files write them |
+
+## Licences
+
+No models, films, photos or voices are in this repository. Each model has its own licence, so read them before you use or share anything.
+
+- **MiniMax H3** [does not allow](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) use in the US, the EU, the UK or South Korea, or showing what it makes there. That is why there is no finished film on this page. Without the H3 files, the app films with LTX-2.5.
+- **LTX-2.5** and **DramaBox** use Lightricks' community licences. DramaBox is no longer maintained by its makers.
+
+If you share a film, say that it was made with AI.
+
+## Similar projects
+
+[Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.

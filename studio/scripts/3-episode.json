@@ -1,0 +1,359 @@
+{
+ "title": "The Floor Between",
+ "seed": 7,
+ "look": "Naturalistic big-city crime drama at night, filmed like a real TV show. Soft motivated light, true skin tones, natural contrast, muted colours, steady exposure that never flickers or changes, shallow depth of field, fine film grain.",
+ "cast": [
+  {
+   "name": "Margo",
+   "look": "Margo Szabo, a tall white woman of 52 with a long black braid streaked with silver over one shoulder, heavy freckles, a strong hooked nose, wearing a burgundy leather coat over a charcoal roll-neck",
+   "short": "The tall woman with the long braid",
+   "voice": "a deep, flat, deadpan voice with a faint Hungarian accent"
+  },
+  {
+   "name": "Dev",
+   "look": "Dev Rautela, a lanky Indian man of 31 with a mop of loose black curls, a thin moustache and big ears, wearing a bright orange work jacket over a faded green hoodie",
+   "short": "The lanky man in the orange jacket",
+   "voice": "a quick, light, nervous voice with a Glasgow accent"
+  },
+  {
+   "name": "Case",
+   "prop": true,
+   "look": "a small hard-shell travel case in chipped sky blue enamel with rounded corners and one white rubber handle"
+  }
+ ],
+ "shots": [
+  {
+   "place": "On a damp city street at night outside a tall dark office tower. Lighting: soft neutral-white shop-window light on the faces from the left, small warm streetlights far away and out of focus.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo walks towards the tower entrance with her hands in her coat pockets.",
+   "camera": "Wide shot, slow push in.",
+   "sound": "distant traffic, footsteps on wet pavement",
+   "seconds": 5,
+   "lines": []
+  },
+  {
+   "place": "On a damp city street at night outside a tall dark office tower. Lighting: soft neutral-white shop-window light on the faces from the left, small warm streetlights far away and out of focus.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev jogs up holding a paper coffee cup, out of breath.",
+   "camera": "Medium shot, slight handheld drift.",
+   "sound": "distant traffic",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "You're the evidence lady? You're very tall."
+    }
+   ]
+  },
+  {
+   "place": "On a damp city street at night outside a tall dark office tower. Lighting: soft neutral-white shop-window light on the faces from the left, small warm streetlights far away and out of focus.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo looks past the camera, unimpressed, one eyebrow raised.",
+   "camera": "Medium close-up of one person, steady.",
+   "sound": "distant traffic",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "You're the elevator man. You're very orange."
+    }
+   ]
+  },
+  {
+   "place": "Inside an old freight elevator with matte grey brushed steel walls and a handrail. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. No lamp in the picture.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev taps a floor button that doesn't light up.",
+   "camera": "Medium close-up, steady.",
+   "sound": "low electrical hum",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "Every night at two, it stops where there's no floor."
+    }
+   ]
+  },
+  {
+   "place": "Inside an old freight elevator with matte grey brushed steel walls and a handrail. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. No lamp in the picture.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo watches the numbers above the door.",
+   "camera": "Close-up, slow push in.",
+   "sound": "low electrical hum",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "And who pays for the electricity on no floor?"
+    }
+   ]
+  },
+  {
+   "place": "Inside an old freight elevator with matte grey brushed steel walls and a handrail. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. No lamp in the picture.",
+   "cast": [
+    "Margo",
+    "Dev"
+   ],
+   "action": "The elevator jolts to a stop. Dev grabs the rail and Margo doesn't move.",
+   "camera": "Medium two-shot, camera shakes once.",
+   "sound": "loud metal clunk, hum dies away",
+   "seconds": 5,
+   "lines": []
+  },
+  {
+   "place": "Inside an old freight elevator with matte grey brushed steel walls and a handrail. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. No lamp in the picture.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev swallows and points at the doors.",
+   "camera": "Close-up, steady.",
+   "sound": "low electrical hum",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "For the record, I wanted to be a dentist."
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Margo",
+    "Dev"
+   ],
+   "action": "They step out of the elevator into the corridor and look around.",
+   "camera": "Wide shot from the far end of the corridor.",
+   "sound": "slow footsteps, dripping water",
+   "seconds": 5,
+   "lines": []
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Margo",
+    "Case"
+   ],
+   "action": "Margo crouches beside the sky blue case standing alone on the floor.",
+   "camera": "Medium shot, low angle.",
+   "sound": "dripping water",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "I logged this case. Eleven years ago."
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev leans in and frowns.",
+   "camera": "Medium close-up, steady.",
+   "sound": "dripping water",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "Then why isn't it in your store?"
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo's jaw tightens and she keeps her eyes down.",
+   "camera": "Close-up, slow push in.",
+   "sound": "dripping water",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "Because somebody signed it out. With my name."
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev slowly straightens up and glances back at the elevator.",
+   "camera": "Medium close-up, slight handheld drift.",
+   "sound": "dripping water",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "Is this the part where I should be worried about you?"
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo looks up at him, perfectly calm.",
+   "camera": "Close-up, steady.",
+   "sound": "dripping water",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "If I were guilty, the paperwork would be better."
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Margo",
+    "Case"
+   ],
+   "action": "Margo kneels facing the camera with the open sky blue case in front of her and looks down into it. Soft white light from inside the case falls on her face.",
+   "camera": "Medium close-up of one person, low angle.",
+   "sound": "two latches click",
+   "seconds": 5,
+   "lines": []
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev looks down at something below the frame and his face falls.",
+   "camera": "Close-up of one person facing the camera, steady.",
+   "sound": "soft metal rattle",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "Keys. Hundreds of keys."
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo holds up one small brass key and reads its tag.",
+   "camera": "Medium close-up, shallow focus.",
+   "sound": "soft metal rattle",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "Every flat in this city that burned down that year."
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Margo",
+    "Dev"
+   ],
+   "action": "The elevator behind them starts to hum. They both turn their heads towards it.",
+   "camera": "Medium two-shot, steady.",
+   "sound": "elevator motor starting",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "Please tell me you pressed something."
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Margo",
+    "Case"
+   ],
+   "action": "Margo stands holding the closed sky blue case by its handle, calm and cold.",
+   "camera": "Low angle medium shot.",
+   "sound": "elevator motor rising",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "No. Somebody wants their keys back."
+    }
+   ]
+  },
+  {
+   "place": "In a bare concrete corridor with no doors, an open freight elevator behind. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. The far end is dimmer.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev pulls a small screwdriver from his pocket and grins nervously.",
+   "camera": "Close-up, slight push in.",
+   "sound": "elevator motor rising",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "Good thing I know how to stop an elevator."
+    }
+   ]
+  },
+  {
+   "place": "On a damp city street at night outside a tall dark office tower. Lighting: soft neutral-white shop-window light on the faces from the left, small warm streetlights far away and out of focus.",
+   "cast": [
+    "Margo",
+    "Dev",
+    "Case"
+   ],
+   "action": "They walk towards the camera side by side, faces visible. Margo carries the closed sky blue case by its handle.",
+   "camera": "Medium two-shot, camera tracking backwards.",
+   "sound": "light rain, distant siren",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "So. Same time tomorrow?"
+    }
+   ]
+  },
+  {
+   "place": "On a damp city street at night outside a tall dark office tower. Lighting: soft neutral-white shop-window light on the faces from the left, small warm streetlights far away and out of focus.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo keeps walking, with the smallest hint of a smile.",
+   "camera": "Close-up, camera tracking backwards.",
+   "sound": "light rain, distant siren",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "Wear something quieter."
+    }
+   ]
+  },
+  {
+   "place": "A tall dark office tower at night seen from the wet street.",
+   "cast": [],
+   "action": "One window between two dark floors lights up. Nobody is in the frame.",
+   "camera": "Slow tilt up the building.",
+   "sound": "light rain, one low electrical hum",
+   "seconds": 8,
+   "lines": []
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "title": "Unclaimed: eleven left shoes",
+ "seed": 7,
+ "cast": [
+  {
+   "name": "Winnie",
+   "look": "Winnie Adeyemi, a short, sturdy Black woman of 63 with cropped white hair and round green glasses, wearing a mustard cardigan over a navy blouse",
+   "short": "The older woman with green glasses",
+   "voice": "a dry, unhurried, warm voice with a Nigerian accent"
+  },
+  {
+   "name": "Gus",
+   "look": "Gus Lindqvist, a round-faced white man of 29 with messy ginger hair and a short ginger beard, wearing a light blue shirt, a crooked bow tie and brown braces",
+   "short": "The ginger man with the bow tie",
+   "voice": "a bright, eager voice with a Swedish accent"
+  },
+  {
+   "name": "Barnaby",
+   "look": "Barnaby Poole, a very tall, thin white man of 70 with a long white moustache, wearing a bright yellow raincoat",
+   "short": "The tall old man in the yellow raincoat",
+   "voice": "a polite, embarrassed, posh English voice"
+  },
+  {
+   "name": "Shoe",
+   "prop": true,
+   "look": "one single shiny red leather left shoe with a white lace"
+  }
+ ],
+ "shots": [
+  {
+   "place": "Behind the wooden counter of a cosy lost property office, shelves full of umbrellas, suitcases and hats behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Winnie",
+    "Gus",
+    "Shoe"
+   ],
+   "action": "Gus proudly holds up one red shoe. Winnie writes in a notebook without looking up.",
+   "camera": "Medium two-shot from the front, still camera.",
+   "sound": "quiet room",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Gus",
+     "text": "Somebody lost a left shoe. Again."
+    }
+   ]
+  },
+  {
+   "place": "Behind the wooden counter of a cosy lost property office, shelves full of umbrellas, suitcases and hats behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Winnie"
+   ],
+   "action": "Winnie looks up over her glasses, unimpressed.",
+   "camera": "Medium close-up, still camera.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Winnie",
+     "text": "That's eleven left shoes, Gus."
+    }
+   ]
+  },
+  {
+   "place": "Behind the wooden counter of a cosy lost property office, shelves full of umbrellas, suitcases and hats behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Gus"
+   ],
+   "action": "Gus has an idea and raises one finger, completely serious.",
+   "camera": "Medium close-up, still camera.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Gus",
+     "text": "So we're looking for a very unlucky centipede."
+    }
+   ]
+  },
+  {
+   "place": "Behind the wooden counter of a cosy lost property office, shelves full of umbrellas, suitcases and hats behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Winnie"
+   ],
+   "action": "Winnie slowly closes her notebook.",
+   "camera": "Medium close-up, still camera.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Winnie",
+     "text": "Or one man who never learns."
+    }
+   ]
+  },
+  {
+   "place": "In front of the glass entrance door of a cosy lost property office, a coat stand and a noticeboard beside it. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Barnaby"
+   ],
+   "action": "Barnaby stands inside the door, looks down at his feet and then up, embarrassed.",
+   "camera": "Medium shot from the front, still camera.",
+   "sound": "a shop bell rings, then right after the line a live studio audience roars with laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Barnaby",
+     "text": "Hello. It's happened again."
+    }
+   ]
+  },
+  {
+   "place": "Behind the wooden counter of a cosy lost property office, shelves full of umbrellas, suitcases and hats behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Winnie",
+    "Gus",
+    "Shoe"
+   ],
+   "action": "Gus holds the red shoe. They slowly turn their heads and look at each other.",
+   "camera": "Medium two-shot from the front, still camera.",
+   "sound": "a live studio audience laughs loudly and then applauds",
+   "seconds": 5,
+   "lines": []
+  }
+ ],
+ "delivery": "in a relaxed, natural conversational tone with dry comic timing",
+ "look": "Classic studio sitcom filmed on a real set, crisp and colourful, true skin tones, clean sharp picture, steady exposure."
+}
