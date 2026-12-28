@@ -1,0 +1,159 @@
+{
+ "title": "False Alarm: the graph",
+ "seed": 7,
+ "cast": [
+  {
+   "name": "Claire",
+   "look": "Claire Donnelly, a white woman of 32 with straight shoulder-length natural brown hair and natural make-up, wearing a plain cream blouse and blue jeans",
+   "short": "The woman with long brown hair",
+   "voice": "a clear, amused Irish voice"
+  },
+  {
+   "name": "Martin",
+   "look": "Martin Kessler, a white man of 34 with short neat brown hair and a trimmed brown beard, wearing a plain navy jumper over a white shirt collar",
+   "short": "The bearded man in the navy jumper",
+   "voice": "an earnest, slightly nervous American voice"
+  },
+  {
+   "name": "Raymond",
+   "look": "Raymond Osei, a Black man of 36 with short black hair and thin black glasses, wearing a plain grey polo shirt",
+   "short": "The man in the grey polo shirt",
+   "voice": "a calm, dry, deep American voice"
+  },
+  {
+   "name": "Graph",
+   "prop": true,
+   "look": "one white sheet of paper with a single hand-drawn rising red line and no writing"
+  }
+ ],
+ "shots": [
+  {
+   "place": "Inside a lived-in basement earthquake lab, cluttered with mugs, cables and paper piles. Two desks, a paper-drum seismograph and a big map on a cream wall. Lighting: soft, ordinary indoor light from ceiling lamps and one window, natural skin with visible texture, slightly uneven.",
+   "set": "earthquake lab",
+   "cast": [
+    "Claire",
+    "Martin"
+   ],
+   "behind": [],
+   "action": "Claire, in her cream blouse and long blue jeans, sits at a desk on the left, side on, holding a clipboard on her lap. Martin stands on the right, turned towards her, both hands in his trouser pockets.",
+   "camera": "Wide shot of the room, 35mm lens.",
+   "sound": "a low rumble from upstairs, room tone",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Martin",
+     "text": "The ground moved when you walked in.",
+     "how": "speaks quietly, a little nervous"
+    }
+   ]
+  },
+  {
+   "place": "The left side of a lived-in basement earthquake lab, cluttered with mugs, cables and paper piles. Behind is a cream wall with metal shelves of rock samples and an old filing cabinet. Lighting: soft, ordinary indoor light from ceiling lamps and one window, natural skin with visible texture, slightly uneven.",
+   "set": "earthquake lab",
+   "cast": [
+    "Claire",
+    "Martin"
+   ],
+   "behind": [
+    "Martin"
+   ],
+   "action": "Claire stops writing, glances at the ceiling, blinks and looks up to the right with a small smile.",
+   "camera": "Over-the-shoulder shot, 65mm lens.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Claire",
+     "text": "That's the bowling alley upstairs.",
+     "how": "speaks with quiet amusement"
+    }
+   ]
+  },
+  {
+   "place": "The right side of a lived-in basement earthquake lab, cluttered with mugs, cables and paper piles. Behind is a wooden door, a coat hook with a jacket and a crowded cork noticeboard. Lighting: soft, ordinary indoor light from ceiling lamps and one window, natural skin with visible texture, slightly uneven.",
+   "set": "earthquake lab",
+   "cast": [
+    "Claire",
+    "Martin"
+   ],
+   "behind": [
+    "Claire"
+   ],
+   "action": "Martin stands with both hands in his trouser pockets, shifts his weight and looks down to the left, serious.",
+   "camera": "Over-the-shoulder shot, 65mm lens.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Martin",
+     "text": "I made a graph of my feelings.",
+     "how": "speaks softly, embarrassed"
+    }
+   ]
+  },
+  {
+   "place": "The back corner of a lived-in basement earthquake lab, cluttered with mugs, cables and paper piles. Behind is a small high window, stacked boxes and a computer screen. Lighting: soft, ordinary indoor light from ceiling lamps and one window, natural skin with visible texture, slightly uneven.",
+   "set": "earthquake lab",
+   "cast": [
+    "Raymond"
+   ],
+   "behind": [],
+   "action": "Raymond sits alone behind a desk, turned to the right, holding a mug of tea in both hands, and looks to the right over his glasses.",
+   "camera": "Medium shot, 50mm lens.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Raymond",
+     "text": "I peer reviewed it. It's weak.",
+     "how": "speaks dryly"
+    }
+   ]
+  },
+  {
+   "place": "The left side of a lived-in basement earthquake lab, cluttered with mugs, cables and paper piles. Behind is a cream wall with metal shelves of rock samples and an old filing cabinet. Lighting: soft, ordinary indoor light from ceiling lamps and one window, natural skin with visible texture, slightly uneven.",
+   "set": "earthquake lab",
+   "cast": [
+    "Claire",
+    "Martin",
+    "Graph"
+   ],
+   "behind": [
+    "Martin"
+   ],
+   "action": "Claire holds the sheet of paper still in both hands without moving it, frowns at it, then looks up to the right.",
+   "camera": "Over-the-shoulder shot, 65mm lens.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Claire",
+     "text": "You didn't label your axis.",
+     "how": "speaks quietly, a little puzzled"
+    }
+   ]
+  },
+  {
+   "place": "Inside a lived-in basement earthquake lab, cluttered with mugs, cables and paper piles. Two desks, a paper-drum seismograph and a big map on a cream wall. Lighting: soft, ordinary indoor light from ceiling lamps and one window, natural skin with visible texture, slightly uneven.",
+   "set": "earthquake lab",
+   "cast": [
+    "Claire",
+    "Martin"
+   ],
+   "behind": [],
+   "action": "Claire stands on the left and Martin stands on the right, facing each other in profile. Claire holds the clipboard low in both hands and smiles warmly at him. Martin keeps both hands in his trouser pockets and stays still.",
+   "camera": "Medium two-shot from the side, 50mm lens.",
+   "sound": "right after the line a live studio audience laughs, cheers and applauds",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Claire",
+     "text": "Dinner, Friday. Bring a better graph.",
+     "how": "speaks warmly"
+    }
+   ]
+  }
+ ],
+ "delivery": "in a relaxed, natural conversational tone with quick comic timing",
+ "look": "Real television comedy filmed on location, natural muted colours, true skin tones, soft contrast, slight film grain, steady exposure."
+}

@@ -1,0 +1,53 @@
+{
+ "title": "The Floor Between: test scene",
+ "seed": 7,
+ "look": "Naturalistic big-city crime drama at night, filmed like a real TV show. Soft motivated light, true skin tones, natural contrast, muted colours, steady exposure that never flickers or changes, shallow depth of field, fine film grain.",
+ "cast": [
+  {
+   "name": "Margo",
+   "look": "Margo Szabo, a tall white woman of 52 with a long black braid streaked with silver over one shoulder, heavy freckles, a strong hooked nose, wearing a burgundy leather coat over a charcoal roll-neck",
+   "short": "The tall woman with the long braid",
+   "voice": "a deep, flat, deadpan voice with a faint Hungarian accent"
+  },
+  {
+   "name": "Dev",
+   "look": "Dev Rautela, a lanky Indian man of 31 with a mop of loose black curls, a thin moustache and big ears, wearing a bright orange work jacket over a faded green hoodie",
+   "short": "The lanky man in the orange jacket",
+   "voice": "a quick, light, nervous voice with a Glasgow accent"
+  }
+ ],
+ "shots": [
+  {
+   "place": "Inside an old freight elevator with matte grey brushed steel walls and a handrail. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. No lamp in the picture.",
+   "cast": [
+    "Dev"
+   ],
+   "action": "Dev stares at the row of floor buttons, then looks round with a worried half smile.",
+   "camera": "Medium close-up at eye level, steady camera.",
+   "sound": "low electrical hum",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Dev",
+     "text": "We're between nine and ten. There is no between."
+    }
+   ]
+  },
+  {
+   "place": "Inside an old freight elevator with matte grey brushed steel walls and a handrail. Lighting: one large soft white light above and beside the camera, out of frame, so faces are bright and clear with a gentle shadow on one cheek. No lamp in the picture.",
+   "cast": [
+    "Margo"
+   ],
+   "action": "Margo looks straight ahead, relaxed and quietly amused.",
+   "camera": "Close-up, very slow push in, steady camera height.",
+   "sound": "low electrical hum",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Margo",
+     "text": "And yet the doors are opening."
+    }
+   ]
+  }
+ ]
+}

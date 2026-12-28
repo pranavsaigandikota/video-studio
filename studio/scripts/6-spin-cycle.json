@@ -1,0 +1,133 @@
+{
+ "title": "Spin Cycle: mysterious",
+ "seed": 7,
+ "cast": [
+  {
+   "name": "Odalys",
+   "look": "Odalys Vega, a Cuban woman of 28 with a short curly black bob, wearing blue denim dungarees over a striped red and white top",
+   "short": "The woman with the curly black bob",
+   "voice": "a warm, teasing voice with a light Cuban accent"
+  },
+  {
+   "name": "Femi",
+   "look": "Femi Bright, a tall Black man of 30 with a shaved head and big square clear glasses, wearing a teal cardigan over a white shirt",
+   "short": "The tall man with big glasses",
+   "voice": "a smooth, over-confident London voice"
+  },
+  {
+   "name": "Nell",
+   "look": "Nell Hargreave, a tall, broad-shouldered grown white woman of 38 with short natural brown hair, laughter lines and big gold hoop earrings, wearing a grey blazer over a black T-shirt",
+   "short": "The tall woman with short brown hair",
+   "voice": "a cheerful, slightly guilty voice with a Yorkshire accent"
+  },
+  {
+   "name": "Jumper",
+   "prop": true,
+   "look": "one tiny shrunken purple knitted jumper, small enough for a doll"
+  }
+ ],
+ "shots": [
+  {
+   "place": "On a long green bench in a cosy late-night laundrette, a row of round yellow washing machines and potted plants behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Odalys",
+    "Femi"
+   ],
+   "action": "They sit close together like old friends. Femi leans back with crossed arms. Odalys folds a towel.",
+   "camera": "Medium two-shot from the front, still camera.",
+   "sound": "soft hum of washing machines",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Femi",
+     "text": "I've decided to be mysterious."
+    }
+   ]
+  },
+  {
+   "place": "On a long green bench in a cosy late-night laundrette, a row of round yellow washing machines and potted plants behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Odalys"
+   ],
+   "action": "Odalys stops folding and looks to one side with a fond smirk.",
+   "camera": "Close-up of her face and shoulders, still camera.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Odalys",
+     "text": "You texted us that. Twice."
+    }
+   ]
+  },
+  {
+   "place": "On a long green bench in a cosy late-night laundrette, a row of round yellow washing machines and potted plants behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Femi"
+   ],
+   "action": "Femi nods proudly.",
+   "camera": "Close-up of his face and shoulders, still camera.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Femi",
+     "text": "The second one was a winking face."
+    }
+   ]
+  },
+  {
+   "place": "Beside an open yellow tumble dryer in a cosy late-night laundrette, a folding table and potted plants behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Nell",
+    "Jumper"
+   ],
+   "action": "Nell holds up the tiny purple jumper by its sleeves with a guilty smile.",
+   "camera": "Medium shot from the front, still camera.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Nell",
+     "text": "Quick question. Does anyone own a cat?"
+    }
+   ]
+  },
+  {
+   "place": "On a long green bench in a cosy late-night laundrette, a row of round yellow washing machines and potted plants behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Femi"
+   ],
+   "action": "Femi stares ahead in quiet horror.",
+   "camera": "Close-up of his face and shoulders, still camera.",
+   "sound": "right after the line a live studio audience bursts into warm laughter",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Femi",
+     "text": "That's my interview jumper."
+    }
+   ]
+  },
+  {
+   "place": "On a long green bench in a cosy late-night laundrette, a row of round yellow washing machines and potted plants behind. Lighting: bright, warm, even TV studio light from the front, no dark shadows.",
+   "cast": [
+    "Odalys",
+    "Femi",
+    "Jumper"
+   ],
+   "action": "Femi, the man on the right, sadly holds the tiny purple jumper against his own chest with both hands. Odalys, the woman on the left, has empty hands in her lap and looks at him kindly.",
+   "camera": "Medium two-shot from the front, still camera.",
+   "sound": "right after the line a live studio audience roars with laughter and applauds",
+   "seconds": 5,
+   "lines": [
+    {
+     "who": "Odalys",
+     "text": "Well. Now you're mysterious."
+    }
+   ]
+  }
+ ],
+ "delivery": "in a relaxed, natural conversational tone with quick comic timing",
+ "look": "Classic multi-camera studio sitcom on a real set, crisp and colourful, true skin tones, clean sharp picture, steady exposure."
+}
