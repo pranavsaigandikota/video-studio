@@ -113,9 +113,11 @@ class FakeEngine:
             prefix = Path(self.output, str(n["inputs"].get("filename_prefix", "")))
             if n["class_type"] == "SaveImage":
                 prefix.parent.mkdir(parents=True, exist_ok=True)
-                half = f"testsrc=s={SMALL}:r=24,trim=end_frame={frames}"
+                first = graph.get("v0", {}).get("inputs", {})
+                size = "320x176" if first.get("width", 0) * 9 > first.get("height", 1) * 16 else SMALL  # a draft's frames are lower than 16:9
+                half = f"testsrc=s={size}:r=24,trim=end_frame={frames}"
                 if seed in self.bad_seeds:  # a sudden cut from one picture to a completely different one
-                    half = (f"color=black:s={SMALL}:r=24,trim=end_frame={frames // 3}[a];color=white:s={SMALL}:r=24,trim=end_frame={frames - frames // 3}[b];"
+                    half = (f"color=black:s={size}:r=24,trim=end_frame={frames // 3}[a];color=white:s={size}:r=24,trim=end_frame={frames - frames // 3}[b];"
                             "[a][b]concat=n=2:v=1")
                 ffmpeg("-filter_complex", half, "-start_number", 1, f"{prefix}_%05d_.png")
                 images += [{"filename": f.name, "subfolder": f.parent.relative_to(self.output).as_posix(), "type": "output"}

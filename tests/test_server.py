@@ -232,6 +232,26 @@ class Web(Base, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.status, 400)
         self.assertIn("Confirm", (await r.json())["error"])
 
+    async def test_a_draft_is_asked_for_in_the_form_and_reaches_the_film(self):
+        self.studio.set(server, "enqueue", lambda *_: None)
+        for speed, wanted in (("draft", True), ("best", False)):
+            form = FormData()
+            form.add_field("idea", "Two friends argue about a bicycle")
+            form.add_field("speed", speed)
+            form.add_field("people", json.dumps([{"name": "Ann"}]))
+            form.add_field("photo_0", b"picture", filename="ann.png")  # a file makes it a real form, as the page sends it
+            form.add_field("consent", "yes")
+            made = await (await self.web.post("/api/make", data=form)).json()
+            self.assertIn("id", made, made)
+            self.assertEqual(server.jobs[made["id"]]["settings"]["brief"]["draft"], wanted)
+
+    async def test_a_card_under_16_gb_is_offered_drafts_first(self):
+        for answer, wanted in (("8192\n", True), ("16376\n", False), ("12288\n24564\n", False), ("", False)):
+            self.studio.set(server.subprocess, "run", lambda *_a, answer=answer, **_k: mock.Mock(stdout=answer))
+            self.assertEqual(server.small_card(), wanted, answer)
+        self.studio.set(server, "SMALL_CARD", True)
+        self.assertTrue((await (await self.web.get("/api/state")).json())["small_card"])
+
     async def test_a_request_that_is_no_form_is_refused_politely(self):
         self.assertEqual((await self.web.post("/api/make", data=b"idea=x", headers={"Content-Type": "text/plain"})).status, 400)
 

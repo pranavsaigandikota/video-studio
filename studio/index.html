@@ -56,6 +56,7 @@
         <small>Give a name, and any of: a few words about them, a photo, a voice recording. People you don't add are invented to fit the story.</small></fieldset>
       <label class="tick"><input type="checkbox" name="consent" value="yes"> <span>Any photos and recordings I added are of me, or of people who agreed to this.</span></label>
       <label>Length <select name="seconds"><option value="15">About 15 seconds</option><option value="30" selected>About 30 seconds</option><option value="60">About 1 minute</option><option value="120">About 2 minutes</option></select></label>
+      <label>Quality <select name="speed"><option value="best">Best: full HD, about 4 to 12 minutes a shot</option><option value="draft">Draft: 720p, about 2 minutes a shot, rougher faces, no retakes</option></select><small>Make a draft first to see whether the story works. Times are for a 16 GB NVIDIA card.</small></label>
       <div class="actions"><button class="main" name="go" value="make">Write it and make the video</button><button name="go" value="write">Only write the script</button></div>
       <p class="hint" id="idea-note" role="status">To read or change the script before filming, choose "Only write the script". It fills in the form below.</p>
     </form>
@@ -67,6 +68,7 @@
       <fieldset><legend>Cast</legend><div id="cast" style="display:grid;gap:12px"></div><button type="button" id="add-cast">Add a person or object</button></fieldset>
       <fieldset><legend>Shots</legend><div id="shots" style="display:grid;gap:12px"></div><button type="button" id="add-shot">Add a shot</button></fieldset>
       <label class="tick"><input type="checkbox" name="consent" value="yes"> <span>Any photos and recordings I added are of me, or of people who agreed to this.</span></label>
+      <label>Quality <select name="speed"><option value="best">Best: full HD, about 4 to 12 minutes a shot</option><option value="draft">Draft: 720p, about 2 minutes a shot, rougher faces, no retakes</option></select><small>Make a draft first to see whether the story works. Times are for a 16 GB NVIDIA card.</small></label>
       <button class="main">Make the scene</button>
     </form>
     <form id="swap" role="tabpanel" aria-labelledby="tab-swap" hidden>
@@ -144,7 +146,7 @@ $("#add-idea-person").onclick = () => {
 
 $("#scene").onsubmit = async e => {
   e.preventDefault(); const f = e.target, data = new FormData(), people = [...document.querySelectorAll(".person")];
-  const script = { title: f.title.value, look: f.look.value, delivery: f.delivery.value,
+  const script = { title: f.title.value, look: f.look.value, delivery: f.delivery.value, draft: f.speed.value === "draft",
     cast: people.map(b => ({ prop: val(b, "kind") === "prop", name: val(b, "name"), look: val(b, "look"), short: val(b, "short"), voice: val(b, "voice") })),
     shots: [...document.querySelectorAll(".shot")].map(b => ({ place: val(b, "place"), cast: val(b, "cast").split(",").map(x => x.trim()).filter(Boolean),
       behind: val(b, "behind").split(",").map(x => x.trim()).filter(Boolean), set: val(b, "set"), action: val(b, "action"), camera: val(b, "camera"), sound: val(b, "sound"), seconds: +val(b, "seconds"),
@@ -161,7 +163,7 @@ $("#idea").onsubmit = async e => {
   try {
     const people = [...document.querySelectorAll(".idea-person")].filter(b => val(b, "name"));
     if (make) {
-      const data = new FormData(); data.append("idea", f.idea.value); data.append("seconds", f.seconds.value); data.append("consent", f.consent.checked ? "yes" : "no");
+      const data = new FormData(); data.append("idea", f.idea.value); data.append("seconds", f.seconds.value); data.append("speed", f.speed.value); data.append("consent", f.consent.checked ? "yes" : "no");
       data.append("people", JSON.stringify(people.map(b => ({ name: val(b, "name"), about: val(b, "about") }))));
       people.forEach((b, i) => { const p = b.querySelector(".f-photo").files[0]; if (p) data.append("photo_" + i, p);
         const v = b.querySelector(".f-sample").files[0]; if (v) data.append("sample_" + i, v); });
@@ -212,6 +214,8 @@ function card(j) {
 const shown = new Map();
 async function refresh() {
   let s; try { s = await (await fetch("/api/state")).json(); } catch { $("#status").textContent = "The app isn't running"; return; }
+  if (s.small_card && !refresh.asked) document.querySelectorAll("#idea select[name=speed], #scene select[name=speed]").forEach(x => x.value = "draft");  // under 16 GB, start with drafts
+  refresh.asked = true;
   const gaps = [...new Set([...s.missing.scene, ...s.missing.swap])];
   $("#status").textContent = !s.comfy ? "ComfyUI is starting" : gaps.length ? `Ready, but ${gaps.length} model files are still missing` : "Ready";
   if (s.comfy && !gaps.length && s.missing.writer.length) $("#status").textContent = "Ready. Open Ollama to write scripts from ideas";

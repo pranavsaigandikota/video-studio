@@ -25,7 +25,9 @@ On this PC filming then ran at 64 to 66°C instead of 73 to 74°C, and shots too
 1. Open **Make a scene**.
 2. Under **Start with an idea**, write anything from one sentence to a whole screenplay. Whatever you leave out is decided for you. Lines in "quotes" are used word for word if they have 14 words or fewer.
 3. Want certain people in it? Press **Add a person**. Give a name, and any of: a few words about them, a photo, a voice recording of about 10 seconds. Only use yourself or people who agreed, and tick the box.
-4. Pick a length and press **Write it and make the video**.
+4. Pick a length and a quality, and press **Write it and make the video**.
+
+**Draft or Best?** A draft is filmed at 720p with a faster version of LTX-2.5: about 2 minutes a shot on a 16 GB card instead of 4 to 12. Faces are rougher and mouths open wider than in the best quality. A draft shot is checked but never filmed again, so its mistakes stay in and are listed under the shot. Make a draft first to see whether the story, the people and the camera angles work, then make it again in Best. The second film is new: it doesn't reuse the draft's pictures. If your card has less than 16 GB, the app starts on Draft.
 
 You can queue several ideas in a row and walk away.
 

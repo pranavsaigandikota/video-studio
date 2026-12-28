@@ -38,11 +38,14 @@ The download is about 130 GB, so it can take hours. You can close the window at 
 
 | Card | What to expect |
 |---|---|
-| NVIDIA with 16 GB | This is what it was built and measured on, together with 64 GB of memory. |
-| NVIDIA with less | Not tested. ComfyUI moves what doesn't fit into normal memory, so it is slower and may run out. The setup picks a smaller script writer. |
+| NVIDIA with 16 GB | This is what it was built and measured on, together with 64 GB of memory. Best quality takes 4 to 12 minutes a shot, a draft about 2. |
+| NVIDIA with 8 to 12 GB | Not tried on a real card. With half of the 16 GB card blocked, a draft shot took 1 min 45 s and a best-quality shot 10 min 30 s. The app starts on Draft, and the setup picks a smaller script writer. |
+| NVIDIA with 6 GB or less | With only 4.7 GB of the card free, filming stopped with an error. [WanGP](https://github.com/deepbeepmeep/WanGP) supports small cards. |
 | AMD or Intel Arc | Not tested. The setup gets ComfyUI's version for your card, but the voices need NVIDIA. |
 
-The setup is new. Its parts are tested, and all 44 download addresses were checked on 28 December 2026, but it hasn't yet been run from start to finish on a PC that never had Video Studio. If it stops, it says why. Please [tell us](https://github.com/pranavsaigandikota/video-studio/issues/new).
+[Which settings for which card](#which-settings-for-which-card) has the measurements.
+
+Every change to the setup is tried on a fresh Windows machine at GitHub: it installs Video Studio, downloads the programs, starts ComfyUI, lets the speech check listen to a recording, runs the tests, opens the app, and uninstalls it again. That machine has no graphics card, so it skips the 130 GB of models and films nothing. All 44 download addresses are checked each time. If the setup stops on your PC, it says why. Please [open an issue](https://github.com/pranavsaigandikota/video-studio/issues/new).
 
 ## Your first film
 
@@ -51,8 +54,8 @@ The setup is new. Its parts are tested, and all 44 download addresses were check
 
    > Two coworkers in a hardware shop argue about who keeps moving the ladder. Their quiet boss is standing right behind them. Dry humour.
 
-3. Pick the shortest length and press **Write it and make the video**.
-4. Come back later. Each shot takes minutes, and a 20-second film can take an hour or more.
+3. Pick the shortest length, set **Quality** to **Draft**, and press **Write it and make the video**.
+4. Come back later. A draft of a 20-second film takes about half an hour on a 16 GB card, the best quality an hour or more.
 5. The film is under **Your videos** and in the `Finished videos` folder. If you don't like a shot, press **Redo shot** under it. The others stay.
 
 [HOW TO USE.md](HOW%20TO%20USE.md) explains your own characters, photos and voices, writing every shot yourself, camera angles, and swapping a person.
@@ -170,6 +173,41 @@ That is 1.75 times as fast. The two results are nearly the same picture (structu
 
 `Run cooler.bat` limits the card to 200 W. Filming then stays at 64–67°C instead of 73–74°C, and takes about 15% longer.
 
+### Which settings for which card
+
+Measured on 28 December 2026 on the same PC (RTX 4070 Ti SUPER with 16 GB, i9-14900KF, 64 GB of memory, 200 W), filming with LTX-2.5.
+
+| | Best | Draft |
+|---|---|---|
+| Size | 1920x1080 | 1280x720 |
+| How it films | The full model | The distilled model at half size, then doubled and refined |
+| Retakes | Up to two a shot | None. What is wrong is listed under the shot |
+| The same five sentences, from idea to file | 58 minutes for 17 seconds | 27 minutes for 18 seconds |
+
+A draft's faces are rougher and its mouths open wider. Use it to see whether the story, the people and the camera angles work, then film it again in Best.
+
+A draft is not ten times as fast, because filming is only part of the work. Of those 27 minutes, the four shots took 7, the script 3, the voices and room sounds 4, and the opening pictures with their checks 11. One of those pictures waited six and a half minutes for its model to load, and the cause hasn't been found. In two draft films, the app listed mistakes under 3 of the 8 shots.
+
+**With less memory on the card.** No smaller card was at hand, so part of the 16 GB card was filled by another program and one 4-second shot was filmed alone:
+
+| Free on the card | Draft shot | Best shot |
+|---|---|---|
+| 12.6 GB (nothing blocked) | 53 s to 2 min 26 s. The first shot after a start is the slowest | 6 min 57 s |
+| 8.6 GB | 1 min 45 s | 10 min 30 s |
+| 4.7 GB | Stopped with an error while loading the text model | Not tried |
+
+This says how ComfyUI copes when the card is short of room on a PC with 64 GB of memory. A real 8 GB card in a PC with 16 or 32 GB may be slower or run out, so please [report what you see](https://github.com/pranavsaigandikota/video-studio/issues/2).
+
+**What to pick**
+
+| Your card | Start with |
+|---|---|
+| 16 GB or more | Draft to try a story, Best for the film you keep |
+| 8 to 12 GB | Draft. The app selects it for you |
+| Less than 8 GB | Not expected to work yet |
+
+**Recommended PC:** an NVIDIA card with 16 GB, 64 GB of memory, a fast SSD with 150 GB free, and Windows 11. The processor matters little.
+
 ## Where it stands
 
 Five short films of 15 to 30 seconds are finished.
@@ -214,7 +252,7 @@ What still went wrong in "The Toaster": a calendar appears on the wall between t
 app\ComfyUI_windows_portable\python_embeded\python.exe tests\run.py
 ```
 
-98 tests run in under half a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
+101 tests run in under a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
 
 ### When something goes wrong
 
@@ -412,7 +450,9 @@ If you share a film, say that it was made with AI.
 
 ## Similar projects
 
-- [WanGP](https://github.com/deepbeepmeep/WanGP) has a Showrunner that also goes from an idea to a film on your own card. It is much bigger, supports many more models and has far more users.
+- [WanGP](https://github.com/deepbeepmeep/WanGP) is much bigger and has far more users. Its Showrunner also goes from an idea to a film, checks its takes and films failed ones again. It supports many more models, cards down to 4 GB, Linux and AMD.
+- [LTX Desktop](https://github.com/Lightricks/LTX-Desktop) is the official app for the video model used here. It has no story pipeline.
+- [FramePack-Studio](https://github.com/FP-Studio/framepack-studio) runs on 8 GB and has a queue and LoRAs. It has no script, voices or checks.
 - [Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.
 
-Video Studio is for you if you care most about what happens after the first take: it counts hands and people, looks at the lips in loud and quiet moments, films bad shots again, and publishes how often each check is right.
+If you want the most models, the smallest cards or Linux, use WanGP. What Video Studio adds is that its checks are measured: [the table](#how-well-the-checks-work) says how often each one is right and how often it raises a false alarm, including the two that are weak. I haven't found those numbers for any of the others.

@@ -111,6 +111,7 @@ def perform(job):
         if brief and "script" not in job["settings"]:  # an idea that still has to become a script
             update(job, message="Writing the script")
             script = writer.write(brief["idea"], brief["seconds"], int(job["created"]) % 100000, brief.get("people", ()))
+            script["draft"] = bool(brief.get("draft"))
             job["settings"]["script"] = script
             update(job, title=(script.get("title") or job["title"])[:80])
         film = build(job)
@@ -174,6 +175,16 @@ def work():
 
 HOT, COOL = 82, 62  # degrees C: pause at HOT (the card slows itself at 92), carry on once back at COOL
 heat = {"now": None, "paused": None}
+
+
+def small_card():
+    """True when the graphics card has clearly less than 16 GB: the page then suggests drafts. Unknown cards count as big."""
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True,
+                             timeout=10, creationflags=engine.NO_WINDOW).stdout
+        return max(float(line) for line in out.split()) < 15000
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
 
 
 def temperature():
@@ -314,7 +325,7 @@ async def from_idea(request):
                            **({"voice_sample": files[f"sample_{i}"]} if f"sample_{i}" in files else {})})
     if any(p.get("photo") or p.get("voice_sample") for p in people) and fields.get("consent") != "yes":
         raise engine.StudioError("Confirm that any photos and recordings are of you, or of people who agreed to this.")
-    brief = {"idea": idea, "seconds": int(fields.get("seconds") or 30), "people": people}
+    brief = {"idea": idea, "seconds": int(fields.get("seconds") or 30), "people": people, "draft": fields.get("speed") == "draft"}
     job = await asyncio.to_thread(create, "scene", " ".join(idea.split()[:8]), {"brief": brief})
     enqueue(job, "render")
     return web.json_response(job)
@@ -393,11 +404,17 @@ engine_state = Glance(engine_up, 4)
 gaps = Glance(lambda: {"swap": swap.missing(), "scene": scene.missing(), "writer": brain.missing()}, 15)
 
 
+SMALL_CARD = None  # asked once: it doesn't change while the app runs
+
+
 async def state(_):
     up, missing = await asyncio.gather(engine_state.get(), gaps.get())
     with lock:  # the settings hold whole scripts and file paths, and the page doesn't use them
         listing = [{k: v for k, v in j.items() if k != "settings"} for j in sorted(jobs.values(), key=lambda j: -j["created"])]
-    return web.json_response({"comfy": up, "heat": heat["now"], "missing": missing, "jobs": listing}, headers={"Cache-Control": "no-store"})
+    global SMALL_CARD
+    if SMALL_CARD is None:
+        SMALL_CARD = await asyncio.to_thread(small_card)
+    return web.json_response({"comfy": up, "heat": heat["now"], "missing": missing, "jobs": listing, "small_card": SMALL_CARD}, headers={"Cache-Control": "no-store"})
 
 
 async def serve_media(request):

@@ -25,6 +25,7 @@ FPS = 24
 HEAD = {"type": "object", "required": ["left", "top", "right", "bottom"], "properties": {k: {"type": "integer"} for k in ("left", "top", "right", "bottom")}}
 RETAKES = 2  # how many new takes a shot may get when a check finds something wrong
 WIDTH, HEIGHT = 1920, 1088
+DRAFT = 1280, 704  # a draft: LTX-2.5's quick model alone, at its own size. About two minutes a shot on 16 GB.
 LEAD = 0.6  # seconds of quiet acting before a line starts
 LONGEST = 12  # seconds the longest shot can have
 SOUNDS = ROOT / "studio" / "sounds"  # laughs, made once and reused
@@ -160,14 +161,15 @@ SPECKS = ("format=yuv420p,split[sharp][copy];[copy]removegrain=m0=4:m1=0:m2=0[ca
           "[sharp][calm]lut2=c0='if(gt(x-y,8)*lt(y,70),y,x)':c1=x:c2=x")
 
 
-def h3_ready():
-    """H3 films when it is installed, unless VIDEO_STUDIO_FILM_WITH=ltx asks for LTX-2.5, for example for a film that will be shown."""
-    return os.environ.get("VIDEO_STUDIO_FILM_WITH", "").lower() != "ltx" and all((MODELS / f).exists() for f in H3)
+def h3_ready(draft=False):
+    """H3 films when it is installed, unless VIDEO_STUDIO_FILM_WITH=ltx asks for LTX-2.5, for example for a film that will be shown.
+    A draft is always LTX-2.5."""
+    return not draft and os.environ.get("VIDEO_STUDIO_FILM_WITH", "").lower() != "ltx" and all((MODELS / f).exists() for f in H3)
 
 
-def filmed(seconds):
+def filmed(seconds, draft=False):
     """Frames to film. H3 works in steps of 17 and was trained on five seconds and up, so short shots are filmed longer and cut."""
-    if not h3_ready():
+    if not h3_ready(draft):
         return seconds * FPS + 1
     want = max(124, seconds * FPS + 1)
     return want + (5 - want) % 17
@@ -260,7 +262,7 @@ def trim(source, out, start, end, before=0.25, after=0.5):
 
 class SceneJob:
     def __init__(self, job_id, script):
-        self.id, self.script = job_id, script
+        self.id, self.script, self.draft = job_id, script, bool(script.get("draft"))
         self.cast = {p["name"].strip(): p for p in script.get("cast", []) if p.get("name", "").strip()}
         self.shots, self.faces = script.get("shots", []), {}
         if not self.shots:
@@ -587,7 +589,7 @@ class SceneJob:
             at += spoken[f"{k}-{i}"]["seconds"] + 0.35
         graph.append("".join(f"[d{i}]" for i in range(len(files))) + f"amix=inputs={len(files)}:normalize=0,apad[out]")
         run(["ffmpeg", "-y", "-v", "error", *[x for f in files for x in ("-i", f)], "-filter_complex", ";".join(graph), "-map", "[out]",
-             "-t", filmed(shot["seconds"]) / FPS, "-ar", "48000", "-ac", "2", out])
+             "-t", filmed(shot["seconds"], self.draft) / FPS, "-ar", "48000", "-ac", "2", out])
         return out
 
     def _noise(self, out, prompt, seconds, seed, cancelled):
@@ -626,15 +628,18 @@ class SceneJob:
         lines = self.shots[k].get("lines", [])
         talk = self._track(k, self.staged) if lines else None
         if lines and all(line.get("offscreen") for line in lines):  # a narrator: nobody's lips may follow the voice
-            run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", filmed(seconds) / FPS, self.staged / "silence.wav"])
+            run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", filmed(seconds, self.draft) / FPS, self.staged / "silence.wav"])
         follow = self.staged / "silence.wav" if lines and all(line.get("offscreen") for line in lines) else talk
         if not lines and self._marked("hush", k):  # somebody spoke here in the last take: a silent recording to follow keeps the lips shut
-            run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", filmed(seconds) / FPS, self.staged / "silence.wav"])
+            run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", filmed(seconds, self.draft) / FPS, self.staged / "silence.wav"])
             follow = talk = self.staged / "silence.wav"
         shot = (still, self.film_prompt(k), seconds, self._seed(k, True), f"studio/{self.id}/raw_{k:03d}", follow.relative_to(INPUT).as_posix() if follow else None)
-        render(h3_graph(*shot, predict=not self.script.get("every_step") and offers("ForecastCache")) if h3_ready() else shot_graph(*shot, avoid=self._strangers(k)), cancelled)
+        if h3_ready(self.draft):
+            render(h3_graph(*shot, predict=not self.script.get("every_step") and offers("ForecastCache")), cancelled)
+        else:
+            render(shot_graph(*shot, avoid=self._strangers(k), **({"size": DRAFT, "fast": True} if self.draft else {})), cancelled)
         part = out.with_name(f"shot_{k:03d}.part.mp4")
-        self.encode(folder, talk, seconds, part)
+        self.encode(folder, talk, seconds, part, h3_ready(self.draft))
         part.replace(out)
         shutil.rmtree(folder, ignore_errors=True)
         return out
@@ -643,7 +648,7 @@ class SceneJob:
         return (", second person" if len(self._people(k)) == 1 else "") + ", another person entering the picture, stranger, crowd, film crew, light stand"
 
     def film_prompt(self, k):
-        if not h3_ready():
+        if not h3_ready(self.draft):
             # LTX films what it reads. "On a tripod" put a stand in the picture, and a close-up with "eye contact" and
             # "at someone out of view" brought in a stranger to look at.
             said, people = self._prompt(k).replace(", at someone out of view", ""), self._people(k)
@@ -657,13 +662,13 @@ class SceneJob:
                 f"with everyone in view until the end. {self._prompt(k)} No music.")
 
     @staticmethod
-    def encode(folder, talk, seconds, out):
+    def encode(folder, talk, seconds, out, h3=None):
         """Turns the filmed frames and their sound into one clip."""
         frames, sound = sorted(folder.glob("f_*.png")), [talk] if talk else sorted(folder.glob("sound*"))
         if len(frames) < seconds * FPS or not sound:
             raise StudioError("The shot came back incomplete.")
         run(["ffmpeg", "-y", "-v", "error", "-framerate", FPS, "-start_number", int(frames[0].stem.split("_")[1]),
-             "-i", folder / "f_%05d_.png", "-i", sound[0], "-t", seconds, *(["-vf", SPECKS] if h3_ready() else []), "-c:v", "libx264", "-crf", "12",
+             "-i", folder / "f_%05d_.png", "-i", sound[0], "-t", seconds, *(["-vf", SPECKS] if (h3_ready() if h3 is None else h3) else []), "-c:v", "libx264", "-crf", "12",
              "-preset", "slow", "-pix_fmt", "yuv420p", "-af", "aresample=48000,apad", "-ac", "2", "-c:a", "aac",
              "-b:a", "256k", out])
 
@@ -794,8 +799,8 @@ class SceneJob:
         return found
 
     def _check_clips(self, stills, todo, cancelled, say):
-        best = {}
-        for attempt in range(RETAKES + 1):
+        best, retakes = {}, 0 if self.draft else RETAKES  # a draft is watched and its problems are shown, but nothing is filmed twice
+        for attempt in range(retakes + 1):
             if not todo:
                 break
             say(f"Watching {len(todo)} finished shots")
@@ -805,7 +810,7 @@ class SceneJob:
                     shutil.copyfile(self.work / f"shot_{k:03d}.mp4", keep)
                     best[k] = (problems, score, keep)
             todo = [k for k in todo if best[k][0]]
-            if attempt < RETAKES:
+            if attempt < retakes:
                 for k in todo:
                     say(f"Retaking shot {k + 1}: {', '.join(best[k][0])}")
                     if "somebody talks in a silent shot" in best[k][0]:
@@ -902,7 +907,9 @@ class SceneJob:
             video, sound = f"vj{k}", f"aj{k}"
         # the finish: full HD, a touch of sharpening and contrast, slightly muted colour and fine grain, compared side by side
         # with the plain picture and kept because skin still looked natural
-        graph.append(f"[{video}]scale=1920:-2:flags=lanczos,crop=1920:1080,unsharp=5:5:0.55:5:5:0.0,"
+        wide, high = (1280, 720) if self.draft else (1920, 1080)
+        # grown until it covers the frame, then cut to it: a draft's 1280x704 is lower than 720, the others are higher than their frame
+        graph.append(f"[{video}]scale={wide}:{high}:force_original_aspect_ratio=increase:force_divisible_by=2:flags=lanczos,crop={wide}:{high},unsharp=5:5:0.55:5:5:0.0,"
                      "curves=master='0/0 0.25/0.235 0.5/0.5 0.75/0.765 1/1',eq=saturation=0.95,noise=c0s=4:c0f=t+u[film]")
         # laughs start as the line ends and may run on over the cut; each room's own sound lies under all of its shots
         extra, spoken, laughs = [], self._spoken(), 0

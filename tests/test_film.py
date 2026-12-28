@@ -32,7 +32,7 @@ class Base(unittest.TestCase):
         self.addCleanup(s.close)
         real, self.recorded = subprocess.run, 0
         for module, name, value in (
-                (scene, "missing", lambda: []), (scene, "h3_ready", lambda: True), (scene, "SOUNDS", s.root / "sounds"), (scene, "BOX", s.root / "box"),
+                (scene, "missing", lambda: []), (scene, "h3_ready", lambda draft=False: not draft), (scene, "SOUNDS", s.root / "sounds"), (scene, "BOX", s.root / "box"),
                 (brain, "missing", lambda: []), (brain, "stop", lambda: None),
                 (checks, "hands", lambda pictures, *_: {name: [] for name in pictures} | {f"{name}_seen": [2] for name in pictures}),
                 (checks, "look", lambda *_: []), (checks, "describe_person", lambda *_: {"skin": "light", "hair": "brown", "sleeves": "long"}),
@@ -107,6 +107,21 @@ class Continue(Base):
             self.job().run()
         self.assertEqual(len(self.filmed()), 4, "the earlier take was used, nothing was filmed again")
 
+    def test_a_draft_is_filmed_small_and_quickly_even_with_h3_installed(self):
+        job = scene.SceneJob("film", json.loads(json.dumps(SCRIPT)) | {"draft": True})
+        self.studio.engine.bad_seeds.add(job._seed(2, True))
+        final = job.run()
+        video = next(s for s in json.loads(engine.run(["ffprobe", "-v", "error", "-show_streams", "-of", "json", final]))["streams"] if s["codec_type"] == "video")
+        self.assertEqual((video["width"], video["height"]), (1280, 720))
+        self.assertEqual(self.filmed(), [], "H3 was not used")
+        shots = [g for g in self.studio.engine.graphs if "v0" in g and "/raw_" in g.get("save", {}).get("inputs", {}).get("filename_prefix", "")]
+        self.assertEqual(len(shots), 3, "one take a shot: a draft shows what is wrong and films nothing twice")
+        self.assertIn("the picture jumps to another view", json.loads((job.work / "notes.json").read_text())["2"])
+        for g in shots:
+            self.assertEqual((g["v0"]["inputs"]["width"], g["v0"]["inputs"]["height"]), (640, 352))
+            self.assertNotIn("full", g, "the slow model stays out of a draft")
+        self.assertFalse(H3_READY(True))
+
     def test_a_redo_does_not_bring_the_old_take_back(self):
         work = self.job().work
         work.mkdir(parents=True)
@@ -153,7 +168,7 @@ class Shots(unittest.TestCase):
     def setUp(self):
         self.studio = Studio()
         self.addCleanup(self.studio.close)
-        self.studio.set(scene, "h3_ready", lambda: True)
+        self.studio.set(scene, "h3_ready", lambda draft=False: not draft)
 
     def test_h3_only_gets_lengths_it_can_film(self):
         for seconds in range(1, 13):
@@ -196,7 +211,7 @@ class Shots(unittest.TestCase):
                         self.assertEqual(H3_READY(), wanted)
 
     def test_the_other_model_is_not_told_about_things_it_would_film(self):
-        self.studio.set(scene, "h3_ready", lambda: False)
+        self.studio.set(scene, "h3_ready", lambda draft=False: False)
         script = json.loads(json.dumps(SCRIPT))
         script["shots"][0]["action"] = "Ann maintains steady eye contact. Ann looks to the right, past the camera, at someone out of view."
         said = scene.SceneJob("film", script).film_prompt(0)
@@ -205,7 +220,7 @@ class Shots(unittest.TestCase):
             self.assertIn(kept, said)
 
     def test_what_somebody_says_is_never_changed(self):
-        self.studio.set(scene, "h3_ready", lambda: False)
+        self.studio.set(scene, "h3_ready", lambda draft=False: False)
         script = json.loads(json.dumps(SCRIPT))
         script["shots"][0]["lines"][0]["text"] = "Look. You avoid eye contact."
         self.assertIn('"Look. You avoid eye contact."', scene.SceneJob("film", script).film_prompt(0))
