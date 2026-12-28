@@ -8,9 +8,9 @@
 
 **[Download](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
 
-[![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](docs/the-toaster.gif)](docs/the-toaster.mp4)
+[![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](docs/the-toaster.gif)](https://github.com/pranavsaigandikota/video-studio/raw/main/docs/the-toaster.mp4)
 
-*"The Toaster", made with AI from five short sentences. [Watch it with sound](docs/the-toaster.mp4). One of its four shots was filmed again after a bug was fixed ([the whole story](#where-it-stands)).*
+*"The Toaster", made with AI from five short sentences. [Download it with sound](https://github.com/pranavsaigandikota/video-studio/raw/main/docs/the-toaster.mp4) (2 MB). One of its four shots was filmed again after a bug was fixed ([the whole story](#where-it-stands)).*
 
 **It throws away its own bad takes.** Here a stranger and a light stand walked into a close-up of one woman. The app noticed:
 
