@@ -195,6 +195,31 @@ class Shots(unittest.TestCase):
                     with mock.patch.dict(os.environ, {"VIDEO_STUDIO_FILM_WITH": wish}):
                         self.assertEqual(H3_READY(), wanted)
 
+    def test_the_other_model_is_not_told_about_things_it_would_film(self):
+        self.studio.set(scene, "h3_ready", lambda: False)
+        script = json.loads(json.dumps(SCRIPT))
+        script["shots"][0]["action"] = "Ann maintains steady eye contact. Ann looks to the right, past the camera, at someone out of view."
+        said = scene.SceneJob("film", script).film_prompt(0)
+        self.assertNotRegex(said, r"tripod|out of view|eye contact|\.[A-Z]")
+        for kept in ("looks to the right, past the camera", "You kept the letter.", "The woman with brown hair is alone in the picture"):
+            self.assertIn(kept, said)
+
+    def test_what_somebody_says_is_never_changed(self):
+        self.studio.set(scene, "h3_ready", lambda: False)
+        script = json.loads(json.dumps(SCRIPT))
+        script["shots"][0]["lines"][0]["text"] = "Look. You avoid eye contact."
+        self.assertIn('"Look. You avoid eye contact."', scene.SceneJob("film", script).film_prompt(0))
+
+    def test_a_stranger_is_worse_than_small_blemishes(self):
+        job, scores = scene.SceneJob("film", json.loads(json.dumps(SCRIPT))), []
+        for name in ("frame", "lips", "voices", "jumps"):
+            self.studio.set(checks, name, lambda *_a: [])
+        for seen in (["2 people instead of 1"], ["the speaker's lips hardly move"], ["a covered mouth", "a third hand"]):
+            job.work.mkdir(parents=True, exist_ok=True)
+            job._looks = lambda *_a, seen=seen: {0: seen}
+            scores.append(job._judge([0], lambda: False)[0][1])
+        self.assertGreater(scores[0], max(scores[1:]))
+
     def test_someone_who_is_not_in_the_cast_is_refused(self):
         with self.assertRaisesRegex(engine.StudioError, "Zoe"):
             scene.SceneJob("film", {"cast": [], "shots": [{"cast": ["Zoe"]}]})
