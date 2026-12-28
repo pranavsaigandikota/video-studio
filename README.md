@@ -146,7 +146,8 @@ There is no installer. This is what the app expects, on Windows with an NVIDIA c
    ```
 
    Save [YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) as `tools\eyes\yunet.onnx`.
-9. Double-click **Start Video Studio.bat**. The app opens at http://127.0.0.1:8191 and lists anything that is missing. It can only be reached from the same computer.
+9. Double-click **Check setup.bat**. It lists what is there and what is missing, with the step that fixes it, and changes nothing.
+10. Double-click **Start Video Studio.bat**. The app opens at http://127.0.0.1:8191 and lists anything that is missing. It can only be reached from the same computer.
 
 [HOW TO USE.md](HOW%20TO%20USE.md) explains the app itself.
 
@@ -174,9 +175,121 @@ All files end in `.safetensors`.
 | `studio/scene.py` | Portraits, opening pictures, filming, retakes, joining |
 | `studio/actors.py` | Speaks the lines with DramaBox |
 | `studio/checks.py`, `ears.py`, `eyes.py` | The checks |
-| `studio/swap.py` | Person swap, and the connection to ComfyUI |
+| `studio/engine.py` | The connection to ComfyUI, and what every part shares |
+| `studio/swap.py` | Person swap |
+| `studio/bench.py`, `evaluate.py` | Measure filming speed, and how well the checks work |
+| `studio/check_setup.py` | Says what is still missing on a computer |
 | `studio/stop_safely.py` | Closes everything without cutting off the graphics card mid-step |
 | `studio/scripts/` | Example scripts. The `make_*.py` files write them |
+| `tests/` | Automated tests. They need ffmpeg, but no graphics card or models |
+
+### Tests
+
+```powershell
+app\ComfyUI_windows_portable\python_embeded\python.exe tests\run.py
+```
+
+68 tests run in about 15 seconds. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one. GitHub runs the same tests on Linux and Windows after every push.
+
+### When something goes wrong
+
+A film takes an hour, so one small failure must not cost it. Each of these has a test.
+
+| What happens | What the app does |
+|---|---|
+| ComfyUI answers late or breaks off an answer | Keeps asking for three minutes. The render goes on meanwhile |
+| ComfyUI restarts in the middle of a shot | Notices that its render is gone and says so, instead of waiting forever |
+| The app or the PC stops | Every finished picture, line and shot is on disk. **Continue** films only what is missing |
+| One job crashes, or its state can't be saved | The next job in the queue still runs, and so does the heat guard |
+| Windows locks a file while it is being replaced | Tries again. Files are written completely or not at all |
+| The disk is almost full | Says so before the work starts |
+| A check of a finished shot can't run | The film goes on, and the reason is in `logs/studio.log` |
+| Another website tries to reach the app through the browser | Refused, and so are file paths inside scripts |
+
+## Troubleshooting
+
+Click a problem to see the fix.
+
+<details>
+<summary><b>I don't know what is missing</b></summary>
+
+Double-click **Check setup.bat**. It lists every part, what is missing, and the setup step that fixes it. It changes nothing.
+
+</details>
+
+<details>
+<summary><b>The page says "The app isn't running"</b></summary>
+
+Double-click **Start Video Studio.bat** again. If it doesn't start, the reason is in the minimized "Video Studio - App" window and in `logs\studio.log`.
+
+</details>
+
+<details>
+<summary><b>"ComfyUI is starting" for more than 2 minutes</b></summary>
+
+Double-click **Stop Video Studio.bat**, then start again.
+
+</details>
+
+<details>
+<summary><b>"The script writer isn't answering"</b></summary>
+
+Open Ollama from the Start menu, then press **Continue**. `ollama list` should show `qwen3.8:27b` and `qwen3-vl:8b-instruct`.
+
+</details>
+
+<details>
+<summary><b>"These model files aren't installed yet"</b></summary>
+
+The message names the files. Put them in the folder given in the [model table](#set-it-up). A half-finished download has the right name but the wrong size, so compare that too.
+
+</details>
+
+<details>
+<summary><b>The graphics card runs out of memory</b></summary>
+
+Close games, browsers with video, and other AI programs. Only 16 GB cards have been tested.
+
+</details>
+
+<details>
+<summary><b>A render failed, or the PC was restarted</b></summary>
+
+Press **Continue**. Finished pictures, lines and shots are kept.
+
+</details>
+
+<details>
+<summary><b>"Paused because the graphics card got hot"</b></summary>
+
+Nothing to do. It carries on by itself below 62°C. **Run cooler.bat** limits the card to 200 W until the next restart.
+
+</details>
+
+<details>
+<summary><b>A shot looks wrong</b></summary>
+
+Press **Redo shot** under it. The other shots stay. If it keeps going wrong, simplify the action: one person speaking, still hands, no pens or keys.
+
+</details>
+
+<details>
+<summary><b>Filming takes very long</b></summary>
+
+That is normal: each shot takes minutes. [Speed and heat](#speed-and-heat) has measured times.
+
+</details>
+
+<details>
+<summary><b>Something else</b></summary>
+
+Open an [issue](https://github.com/pranavsaigandikota/video-studio/issues/new) with the output of **Check setup.bat** and the end of `logs\studio.log`. Remove anything private first.
+
+</details>
+
+## Help out
+
+Found a bug or have an idea? [Open an issue](https://github.com/pranavsaigandikota/video-studio/issues/new). If Video Studio is useful to you, please star the repository. It helps other people find it.
 
 ## Licences
 

@@ -7,21 +7,14 @@ disk, so a job can resume, and one segment can be redone without starting again.
 import json
 import math
 import shutil
-import subprocess
-import time
-import urllib.error
-import urllib.request
-import uuid
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-INPUT = ROOT / "input"
-OUTPUT = ROOT / "output"
-COMFY = "http://127.0.0.1:8192/api"
+from engine import INPUT, OUTPUT, StudioError, missing_from, node, render, run
 
 SEGMENT = 81
 OVERLAP = 5
 STEP = SEGMENT - OVERLAP
+LONGEST = 60  # seconds
 AREAS = {"512p": 896 * 512, "704p": 1280 * 704}
 
 
@@ -37,26 +30,7 @@ NEEDS = [
 
 
 def missing():
-    return [n for n in NEEDS if not (ROOT / "models" / n).exists()]
-
-
-class StudioError(RuntimeError):
-    """A problem worth showing to the user as it is."""
-
-
-def media(path):
-    """Web address of a finished file. The stamp changes when the file does, so redone parts show up."""
-    path = Path(path)
-    return "/media/" + path.relative_to(OUTPUT / "studio").as_posix() + f"?v={int(path.stat().st_mtime)}"
-
-
-# ---------- ffmpeg ----------
-
-def run(args):
-    r = subprocess.run([str(a) for a in args], capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if r.returncode:
-        raise StudioError(f"{args[0]} failed: {r.stderr.strip()[-600:]}")
-    return r.stdout
+    return missing_from(NEEDS)
 
 
 def probe(path):
@@ -86,50 +60,7 @@ def segment_count(frames):
     return 1 if frames <= SEGMENT else 1 + math.ceil((frames - SEGMENT) / STEP)
 
 
-# ---------- ComfyUI ----------
-
-def call(path, payload=None):
-    body = json.dumps(payload).encode() if payload is not None else None
-    req = urllib.request.Request(COMFY + path, data=body, headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        raise StudioError(f"ComfyUI rejected the job: {e.read().decode(errors='replace')[:1200]}") from e
-    except urllib.error.URLError as e:
-        raise StudioError("ComfyUI isn't running. Start Video Studio again.") from e
-
-
-def render(graph, cancelled=lambda: False):
-    """Queues a graph, waits for it, and returns the image files it saved."""
-    pid = call("/prompt", {"prompt": graph, "client_id": uuid.uuid4().hex})["prompt_id"]
-    while True:
-        if cancelled():
-            call("/queue", {"delete": [pid]})
-            call("/interrupt", {"prompt_id": pid})
-            raise StudioError("Cancelled.")
-        done = call(f"/history/{pid}").get(pid)
-        if done:
-            break
-        time.sleep(1.5)
-    status = done.get("status", {})
-    if status.get("status_str") != "success":
-        for kind, info in status.get("messages", []):
-            if kind == "execution_error":
-                raise StudioError(f"{info.get('node_type')}: {str(info.get('exception_message', '')).strip()}")
-        raise StudioError("The render stopped without an error message.")
-    return [
-        OUTPUT / i.get("subfolder", "") / i["filename"]
-        for out in done.get("outputs", {}).values()
-        for i in out.get("images", [])
-        if i.get("type") == "output"
-    ]
-
-
-def node(kind, **inputs):
-    return {"class_type": kind, "inputs": {k.replace("__", "."): v for k, v in inputs.items()}}
-
+# ---------- graphs ----------
 
 def mask_nodes(chunk, photo, who):
     """Loads the clip segment and photo, and finds the person to replace in each."""
@@ -212,6 +143,8 @@ class SwapJob:
         self.who = who.strip() or "person"
         self.prompt = prompt.strip() or f"A realistic, natural video of the {self.who}."
         self.start, self.fps, self.fast, self.seed = float(start), int(fps), fast, int(seed)
+        if self.start < 0 or not 8 <= self.fps <= 60 or not 0 < float(seconds) <= LONGEST:
+            raise StudioError(f"Choose a start of 0 or later, 8 to 60 frames per second, and at most {LONGEST} seconds.")
         self.info = probe(self.clip)
         left = self.info["duration"] - self.start
         if left <= 0:

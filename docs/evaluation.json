@@ -1,0 +1,154 @@
+{
+ "cuts": {
+  "what": "a sudden cut inside a shot",
+  "bad": 28,
+  "caught": 28,
+  "caught_range": [
+   0.88,
+   1.0
+  ],
+  "good": 39,
+  "false_alarms": 0,
+  "false_alarm_range": [
+   0.0,
+   0.09
+  ],
+  "missed": [],
+  "wrongly_failed": []
+ },
+ "words": {
+  "what": "one wrong word in a spoken line",
+  "bad": 51,
+  "caught": 51,
+  "caught_range": [
+   0.93,
+   1.0
+  ],
+  "good": 17,
+  "false_alarms": 3,
+  "false_alarm_range": [
+   0.06,
+   0.41
+  ],
+  "missed": [],
+  "wrongly_failed": [
+   "26d1/2-0",
+   "2f26/1-0",
+   "2f26/2-0"
+  ]
+ },
+ "voices": {
+  "what": "somebody talking in a silent shot",
+  "bad": 35,
+  "caught": 34,
+  "caught_range": [
+   0.85,
+   0.99
+  ],
+  "good": 7,
+  "false_alarms": 0,
+  "false_alarm_range": [
+   0.0,
+   0.35
+  ],
+  "missed": [
+   "tion/talk_2f26_2-0_35.wav"
+  ],
+  "wrongly_failed": []
+ },
+ "hands": {
+  "what": "a person with three hands",
+  "bad": 6,
+  "caught": 5,
+  "caught_range": [
+   0.44,
+   0.97
+  ],
+  "good": 102,
+  "false_alarms": 0,
+  "false_alarm_range": [
+   0.0,
+   0.04
+  ],
+  "missed": [
+   "20261226-234123-5a78/still_003.best.png"
+  ],
+  "wrongly_failed": []
+ },
+ "people": {
+  "what": "more or fewer people than the script asks for",
+  "bad": 103,
+  "caught": 103,
+  "caught_range": [
+   0.96,
+   1.0
+  ],
+  "good": 103,
+  "false_alarms": 2,
+  "false_alarm_range": [
+   0.01,
+   0.07
+  ],
+  "missed": [],
+  "wrongly_failed": [
+   "20261226-214356-7f5d/still_000.png (2 there, 2 asked)",
+   "20261226-215546-e3ab/still_002.png (2 there, 2 asked)"
+  ]
+ },
+ "twice": {
+  "what": "the same person twice",
+  "bad": 5,
+  "caught": 1,
+  "caught_range": [
+   0.04,
+   0.62
+  ],
+  "good": 51,
+  "false_alarms": 0,
+  "false_alarm_range": [
+   0.0,
+   0.07
+  ],
+  "missed": [
+   "20261226-215546-e3ab/still_002.png",
+   "20261226-215546-e3ab/still_013.png",
+   "20261226-224019-36a5/still_004.png",
+   "20261226-231116-b676/still_001.png"
+  ],
+  "wrongly_failed": []
+ },
+ "lens": {
+  "what": "somebody looking into the camera",
+  "bad": 18,
+  "caught": 18,
+  "caught_range": [
+   0.82,
+   1.0
+  ],
+  "good": 68,
+  "false_alarms": 0,
+  "false_alarm_range": [
+   0.0,
+   0.05
+  ],
+  "missed": [],
+  "wrongly_failed": []
+ },
+ "lips": {
+  "what": "lips that stay shut while the voice speaks",
+  "bad": 17,
+  "caught": 17,
+  "caught_range": [
+   0.82,
+   1.0
+  ],
+  "good": 17,
+  "false_alarms": 0,
+  "false_alarm_range": [
+   0.0,
+   0.18
+  ],
+  "missed": [],
+  "wrongly_failed": []
+ }
+}

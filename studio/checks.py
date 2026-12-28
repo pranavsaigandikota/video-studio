@@ -1,14 +1,16 @@
 """Looks at and listens to finished shots, the way an editor would, and says which ones need another take."""
 import difflib
 import json
-import os
+import logging
 import re
 import shutil
 import subprocess
 from pathlib import Path
 
 import brain
-from swap import INPUT, ROOT, StudioError, node, render, run
+from engine import INPUT, NO_WINDOW, ROOT, StudioError, clean_env, node, render, run, seconds_of
+
+log = logging.getLogger("studio.checks")
 
 EARS = ROOT / "tools" / "ears" / "Scripts" / "python.exe"
 VIEW = {
@@ -30,15 +32,15 @@ def lips(clip, who, folder):
     if not EYES.exists():
         return []
     folder.mkdir(parents=True, exist_ok=True)
-    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     done = subprocess.run([str(EYES), str(ROOT / "studio" / "eyes.py"), str(clip), str(folder)], capture_output=True, text=True, encoding="utf-8",
-                          env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                          env=clean_env(), creationflags=NO_WINDOW)
+    if done.returncode:  # a check that can't run must not fail the film, but it must not go unnoticed either
+        log.error("The lip check stopped on %s: %s", clip, (done.stderr.strip().splitlines() or ["no message"])[-1])
     faces = [f for f in (json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")) if f["sure"] > 0.8]
     if not faces:
         return []  # nobody's face can be seen well enough to judge, for instance from behind
-    long = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip]))
     spot = brain.ask(f"Find the face of {who}. Answer with the centre of that face: x from 0 (left edge) to 1000 (right edge), "
-                     "y from 0 (top) to 1000 (bottom).", WHERE, pictures=[frame(clip, long / 2, folder / "middle.png")], temperature=0)
+                     "y from 0 (top) to 1000 (bottom).", WHERE, pictures=[frame(clip, seconds_of(clip) / 2, folder / "middle.png")], temperature=0)
     face = min(faces, key=lambda f: abs(f["x"] - spot["x"] / 1000))
     if abs(face["x"] - spot["x"] / 1000) > 0.2:
         return []
@@ -86,7 +88,7 @@ def hands(pictures, folder, cancelled=lambda: False):
                 owned[int(np.argmax(touch))] += 1
         found[name] = ([f"a person with {max(owned)} hands"] if owned and max(owned) > 2 else [])
         # Hands that touch nobody are not reported: in a test on 33 pictures that rule caught one floating hand and
-        # wrongly failed three clean pictures. The three-hands rule caught 4 of 4 with no false alarm.
+        # wrongly failed three clean pictures. The three-hands rule caught 5 of 6 with no false alarm on 102.
         found[name + "_seen"] = owned
     for f in files:
         f.unlink(missing_ok=True)
@@ -111,8 +113,13 @@ def plain(text):
 def voices(clips):
     """The clips without lines in which somebody can be heard talking all the same. The video model makes the sound of those shots
     itself, and once had a woman mumble at full volume in a silent moment."""
-    heard = listen(clips) if clips else {}
-    return {c for c in clips if (h := heard.get(str(c))) and plain(h["text"]) and h["pitch"] and h.get("stands_out", 0) >= 8}
+    try:
+        heard = listen(clips) if clips else {}
+    except StudioError as e:  # everything is filmed by now, so a broken check must not cost the film
+        log.error("Silent shots weren't checked for voices: %s", e)
+        return set()
+    # measured with evaluate.py: words "heard" in room sounds stand out by 2.6 dB at most, real voices by 6.6 dB or more
+    return {c for c in clips if (h := heard.get(str(c))) and plain(h["text"]) and h["pitch"] and h.get("stands_out", 0) >= 5}
 
 
 def only(wanted, words):
@@ -128,9 +135,14 @@ def only(wanted, words):
     return None
 
 
+def see(picture):
+    """What the language model sees in one picture, before anything is judged."""
+    return brain.ask(QUESTION, VIEW, pictures=[Path(picture)], temperature=0)
+
+
 def look(picture, expected, lens_ok, speaks=False):
     """Problems visible in one picture."""
-    seen, wrong = brain.ask(QUESTION, VIEW, pictures=[picture], temperature=0), []
+    seen, wrong = see(picture), []
     if seen["count"] != expected:
         wrong.append(f"{seen['count']} people instead of {expected}")
     elif seen["same_person_twice"] and expected > 1:
@@ -192,12 +204,11 @@ def listen(clips):
     """Words, timing and pitch for each clip, keyed by path."""
     if not EARS.exists():
         return {}
-    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
-    env.update(HF_HUB_OFFLINE="1", PYTHONNOUSERSITE="1", PYTHONUTF8="1")
+    env = clean_env(HF_HUB_OFFLINE="1", PYTHONNOUSERSITE="1", PYTHONUTF8="1")
     done = subprocess.run([str(EARS), str(ROOT / "studio" / "ears.py"), *map(str, clips)], capture_output=True, text=True, encoding="utf-8",
-                          env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                          env=env, creationflags=NO_WINDOW)
     if done.returncode:
-        raise StudioError("The speech check stopped: " + done.stderr.strip().splitlines()[-1][:200])
+        raise StudioError("The speech check stopped: " + (done.stderr.strip().splitlines() or ["no message"])[-1][:200])
     return {d["file"]: d for d in map(json.loads, done.stdout.splitlines())}
 
 
