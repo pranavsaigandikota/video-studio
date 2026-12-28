@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 import brain
-from swap import StudioError
+from engine import StudioError
 
 WORDS_PER_SECOND = 2.3
 LONGEST_LINE = 16  # words. Longer lines get rushed inside one shot.

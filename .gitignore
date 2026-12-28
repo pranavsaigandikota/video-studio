@@ -9,6 +9,13 @@
 !/Start Video Studio.bat
 !/Stop Video Studio.bat
 !/Run cooler.bat
+!/Check setup.bat
+!/Set up Video Studio.bat
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/installer/
+!/.github/
+!/tests/
 !/docs/
 !/studio/
 __pycache__/
