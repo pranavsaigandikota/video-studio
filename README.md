@@ -1,12 +1,57 @@
 # Video Studio
 
-A local app that turns a story idea into a short film with voices, lip sync and sound, on one 16 GB graphics card. It writes the script, casts the people, draws the opening pictures, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
+**Type a story idea, get a short film with voices, lip sync and sound. Everything runs on your own PC.** Video Studio writes the script, casts the people, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
 
-It also has a second tool that replaces one person in a clip with someone from a photo.
+[![MIT licence](https://img.shields.io/github/license/pranavsaigandikota/video-studio)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![Runs locally](https://img.shields.io/badge/runs-on%20your%20PC-2ea44f)
+
+**[Download](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
 
 ![Four opening pictures from one short film: two people at a café table, from different camera angles](docs/opening-pictures.jpg)
 
 *Opening pictures for "The Train", drawn by the app from a short screenplay. These are the still pictures each shot starts from, not frames of the finished film ([why](#licences)).*
+
+## Set it up
+
+You need Windows 10 or 11, internet for the setup, and about 150 GB of free space (220 GB with every option). You also need a free Hugging Face account for one of the models, LTX-2.5.
+
+1. **[Download the ZIP](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip)** and unpack it on a disk with enough space, best a fast SSD.
+2. Double-click **Set up Video Studio.bat**. It finds your graphics card, asks a few questions, and gets everything else: ComfyUI, ffmpeg, the voices, the checks, the script writer and the models.
+3. When it is done, double-click **Start Video Studio.bat**. Your browser opens the app.
+
+The download is about 130 GB, so it can take hours. You can close the window at any time: the next run carries on where it stopped. Every model file is compared with its known checksum.
+
+**What it asks**
+
+| Question | What to answer |
+|---|---|
+| Do you want MiniMax H3 too? (43 GB) | It films the most natural shots, but its [licence](#licences) leaves out the US, the EU, the UK and South Korea. Say no if you are there. |
+| Do you want to swap people in your own videos? (27 GB) | Only for the second tool. You can run the setup again later. |
+| Your Hugging Face token | LTX-2.5 can only be downloaded after you accept its licence. The setup opens the page and says where to make a read token. The token is used once and not saved. |
+
+**Which graphics card?** The setup turns none away, but be ready for differences:
+
+| Card | What to expect |
+|---|---|
+| NVIDIA with 16 GB | This is what it was built and measured on, together with 64 GB of memory. |
+| NVIDIA with less | Not tested. ComfyUI moves what doesn't fit into normal memory, so it is slower and may run out. The setup picks a smaller script writer. |
+| AMD or Intel Arc | Not tested. The setup gets ComfyUI's version for your card, but the voices need NVIDIA. |
+
+The setup is new. Its parts are tested, and all 44 download addresses were checked on 28 December 2026, but it hasn't yet been run from start to finish on a PC that never had Video Studio. If it stops, it says why. Please [tell us](https://github.com/pranavsaigandikota/video-studio/issues/new).
+
+## Your first film
+
+1. Start the app and wait until the top of the page says **Ready**.
+2. Open **Make a scene**. Under **Start with an idea**, paste this:
+
+   > Two coworkers in a hardware shop argue about who keeps moving the ladder. Their quiet boss is standing right behind them. Dry humour.
+
+3. Pick the shortest length and press **Write it and make the video**.
+4. Come back later. Each shot takes minutes, and a 20-second film can take an hour or more.
+5. The film is under **Your videos** and in the `Finished videos` folder. If you don't like a shot, press **Redo shot** under it. The others stay.
+
+[HOW TO USE.md](HOW%20TO%20USE.md) explains your own characters, photos and voices, writing every shot yourself, camera angles, and swapping a person.
 
 ## What goes in, what comes out
 
@@ -68,6 +113,23 @@ Most of the work was finding out why results looked fake. These are the problems
 | A character mumbled in a silent shot | The video model makes its own sound when there is no line | A stricter instruction, a check, and a retake that follows silence |
 | The graphics driver logged errors | Programs were force-stopped at full load | `Stop Video Studio.bat` lets the current step finish first |
 
+### How well the checks work
+
+Each check was tried on real mistakes from earlier films and on mistakes made on purpose, such as a changed word or a hidden cut. "Caught" is how many bad ones it found. "False alarms" is how many good ones it rejected, which costs a retake.
+
+| Mistake | Caught | False alarms |
+|---|---|---|
+| Sudden cut inside a shot | 28 of 28 | 0 of 39 |
+| One wrong word in a line | 51 of 51 | 3 of 17 |
+| Lips that stay shut while the voice speaks | 17 of 17 | 0 of 17 |
+| Talking in a silent shot | 34 of 35 | 0 of 7 |
+| Too many or too few people | 103 of 103 | 2 of 103 |
+| Someone looking into the camera | 18 of 18 | 0 of 68 |
+| A third hand | 5 of 6 | 0 of 102 |
+| The same person twice | **1 of 5** | 0 of 51 |
+
+These numbers are flattering. All of the material came from this one PC, some limits were set using part of it, and small counts say little: 5 of 6 fits a true rate anywhere between 44% and 97%. The check for the same person twice is weak, so look out for that yourself. [All ranges and misses](docs/evaluation.json), measured with `studio/evaluate.py`.
+
 ### Choosing the video model
 
 The same shots were filmed with both models, using the same recorded line. This was judged from still frames.
@@ -101,12 +163,58 @@ Four short films of 15 to 30 seconds are finished. **None of them is fully hands
 **Known weak points**
 - Rooms can change slightly between shots: a cabinet gets taller, a clock appears.
 - Close-up backgrounds are softer than the rest.
+- The same person appearing twice is usually missed.
 - A single floating hand can slip past the hand check.
 - No check can tell whether a voice or a movement *feels* natural. Watch the film, and press **Redo shot** where it doesn't.
 
-## Set it up
+## The code
 
-There is no installer. This is what the app expects, on Windows with an NVIDIA card with 16 GB or more, 64 GB of memory and about 160 GB of free space. It has only been run on one PC.
+| File | What it does |
+|---|---|
+| `studio/server.py`, `index.html` | The app: page, job queue, heat guard |
+| `studio/writer.py`, `brain.py` | Turns an idea into a script and camera plan, and enforces the rules learned above |
+| `studio/scene.py` | Portraits, opening pictures, filming, retakes, joining |
+| `studio/actors.py` | Speaks the lines with DramaBox |
+| `studio/checks.py`, `ears.py`, `eyes.py` | The checks |
+| `studio/engine.py` | The connection to ComfyUI, and what every part shares |
+| `studio/swap.py` | Person swap |
+| `studio/bench.py`, `evaluate.py` | Measure filming speed, and how well the checks work |
+| `studio/setup.py`, `files.json` | The setup, and every download with its version and checksum |
+| `studio/check_setup.py` | Says what is still missing on a computer |
+| `studio/stop_safely.py` | Closes everything without cutting off the graphics card mid-step |
+| `studio/scripts/` | Example scripts. The `make_*.py` files write them |
+| `tests/` | Automated tests. They need ffmpeg, but no graphics card or models |
+
+### Tests
+
+```powershell
+app\ComfyUI_windows_portable\python_embeded\python.exe tests\run.py
+```
+
+95 tests run in under half a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
+
+### When something goes wrong
+
+A film takes an hour, so one small failure must not cost it. Each of these has a test.
+
+| What happens | What the app does |
+|---|---|
+| ComfyUI answers late or breaks off an answer | Keeps asking for three minutes. The render goes on meanwhile |
+| ComfyUI restarts in the middle of a shot | Notices that its render is gone and says so, instead of waiting forever |
+| The app or the PC stops | Every finished picture, line and shot is on disk. **Continue** films only what is missing |
+| One job crashes, or its state can't be saved | The next job in the queue still runs, and so does the heat guard |
+| Windows locks a file while it is being replaced | Tries again. Files are written completely or not at all |
+| The disk is almost full | Says so before the work starts |
+| A check can't run | The film goes on, the shot is marked as not fully checked, and the reason is in `logs/studio.log` |
+| The card is still hot when a film ends | The next film in the queue waits too |
+| Another website tries to reach the app through the browser | Refused, and so are file paths inside scripts |
+
+## Setting it up by hand
+
+`Set up Video Studio.bat` does all of this. These are the parts, for anyone who wants to place them or use an existing copy.
+
+<details>
+<summary><b>The steps</b></summary>
 
 1. Clone this repository.
 2. Unpack [ComfyUI portable](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.50.0) (0.50.0) into `app`, so that `app\ComfyUI_windows_portable\python_embeded` exists. No add-on nodes are needed.
@@ -146,12 +254,13 @@ There is no installer. This is what the app expects, on Windows with an NVIDIA c
    ```
 
    Save [YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) as `tools\eyes\yunet.onnx`.
-9. Double-click **Check setup.bat**. It lists what is there and what is missing, with the step that fixes it, and changes nothing.
+9. Double-click **Check setup.bat**. It lists what is there and what is missing, and changes nothing.
 10. Double-click **Start Video Studio.bat**. The app opens at http://127.0.0.1:8191 and lists anything that is missing. It can only be reached from the same computer.
 
-[HOW TO USE.md](HOW%20TO%20USE.md) explains the app itself.
+</details>
 
-### Models
+<details>
+<summary><b>The models, and which folder they go in</b></summary>
 
 | Used for | Files | Folder | Source |
 |---|---|---|---|
@@ -164,56 +273,32 @@ There is no installer. This is what the app expects, on Windows with an NVIDIA c
 | Person swap | `umt5_xxl_fp8_e4m3fn_scaled`<br>`clip_vision_h`<br>`wan_2.1_vae` | `text_encoders`<br>`clip_vision`<br>`vae` | [Comfy-Org/Wan-2.1](https://huggingface.co/Comfy-Org/Wan-2.1) |
 | Person swap, fast mode | `lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16` | `loras` | [Kijai/WanVideo_comfy](https://huggingface.co/Kijai/WanVideo_comfy) |
 
-All files end in `.safetensors`.
+All files end in `.safetensors`. [studio/files.json](studio/files.json) has the exact versions, sizes and checksums.
 
-## The code
-
-| File | What it does |
-|---|---|
-| `studio/server.py`, `index.html` | The app: page, job queue, heat guard |
-| `studio/writer.py`, `brain.py` | Turns an idea into a script and camera plan, and enforces the rules learned above |
-| `studio/scene.py` | Portraits, opening pictures, filming, retakes, joining |
-| `studio/actors.py` | Speaks the lines with DramaBox |
-| `studio/checks.py`, `ears.py`, `eyes.py` | The checks |
-| `studio/engine.py` | The connection to ComfyUI, and what every part shares |
-| `studio/swap.py` | Person swap |
-| `studio/bench.py`, `evaluate.py` | Measure filming speed, and how well the checks work |
-| `studio/check_setup.py` | Says what is still missing on a computer |
-| `studio/stop_safely.py` | Closes everything without cutting off the graphics card mid-step |
-| `studio/scripts/` | Example scripts. The `make_*.py` files write them |
-| `tests/` | Automated tests. They need ffmpeg, but no graphics card or models |
-
-### Tests
-
-```powershell
-app\ComfyUI_windows_portable\python_embeded\python.exe tests\run.py
-```
-
-68 tests run in about 15 seconds. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one. GitHub runs the same tests on Linux and Windows after every push.
-
-### When something goes wrong
-
-A film takes an hour, so one small failure must not cost it. Each of these has a test.
-
-| What happens | What the app does |
-|---|---|
-| ComfyUI answers late or breaks off an answer | Keeps asking for three minutes. The render goes on meanwhile |
-| ComfyUI restarts in the middle of a shot | Notices that its render is gone and says so, instead of waiting forever |
-| The app or the PC stops | Every finished picture, line and shot is on disk. **Continue** films only what is missing |
-| One job crashes, or its state can't be saved | The next job in the queue still runs, and so does the heat guard |
-| Windows locks a file while it is being replaced | Tries again. Files are written completely or not at all |
-| The disk is almost full | Says so before the work starts |
-| A check of a finished shot can't run | The film goes on, and the reason is in `logs/studio.log` |
-| Another website tries to reach the app through the browser | Refused, and so are file paths inside scripts |
+</details>
 
 ## Troubleshooting
 
 Click a problem to see the fix.
 
 <details>
+<summary><b>The setup stopped</b></summary>
+
+It says why. Fix that, for example a lost connection or a full disk, and double-click **Set up Video Studio.bat** again. It carries on where it stopped. If it says a page must be accepted first, open that page, sign in to Hugging Face, accept the licence there and run the setup again.
+
+</details>
+
+<details>
+<summary><b>Windows warns about the .bat file</b></summary>
+
+Windows warns about most files from the internet that aren't signed. The files are plain text, so you can right-click one and choose **Edit** to read it. If you are happy with it, choose **More info**, then **Run anyway**.
+
+</details>
+
+<details>
 <summary><b>I don't know what is missing</b></summary>
 
-Double-click **Check setup.bat**. It lists every part, what is missing, and the setup step that fixes it. It changes nothing.
+Double-click **Check setup.bat**. It lists every part, and what is missing. It changes nothing. **Set up Video Studio.bat** then gets the missing parts.
 
 </details>
 
@@ -241,7 +326,7 @@ Open Ollama from the Start menu, then press **Continue**. `ollama list` should s
 <details>
 <summary><b>"These model files aren't installed yet"</b></summary>
 
-The message names the files. Put them in the folder given in the [model table](#set-it-up). A half-finished download has the right name but the wrong size, so compare that too.
+Run **Set up Video Studio.bat** again. It gets missing files and finishes half-finished ones.
 
 </details>
 
@@ -289,7 +374,7 @@ Open an [issue](https://github.com/pranavsaigandikota/video-studio/issues/new) w
 
 ## Help out
 
-Found a bug or have an idea? [Open an issue](https://github.com/pranavsaigandikota/video-studio/issues/new). If Video Studio is useful to you, please star the repository. It helps other people find it.
+Found a bug or have an idea? [Open an issue](https://github.com/pranavsaigandikota/video-studio/issues/new). [CONTRIBUTING.md](CONTRIBUTING.md) says how to change the code. If Video Studio is useful to you, please star the repository. It helps other people find it.
 
 ## Licences
 
@@ -304,4 +389,7 @@ If you share a film, say that it was made with AI.
 
 ## Similar projects
 
-[Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.
+- [WanGP](https://github.com/deepbeepmeep/WanGP) has a Showrunner that also goes from an idea to a film on your own card. It is much bigger, supports many more models and has far more users.
+- [Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.
+
+Video Studio is for you if you care most about what happens after the first take: it counts hands, compares each person with their description, looks at the lips in loud and quiet moments, films bad shots again, and publishes how often each check is right.

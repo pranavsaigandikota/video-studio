@@ -29,7 +29,7 @@ RedirectionGuard=no
 
 [Messages]
 SelectDirDesc=Where should Video Studio, its models and your films go?
-SelectDirLabel3=Everything goes into this one folder. Choose a disk with at least 170 GB free, best a fast SSD.
+SelectDirLabel3=Everything goes into this one folder. Choose a disk with at least 150 GB free (220 GB with every option), best a fast SSD.
 
 [Files]
 Source: "..\*"; DestDir: "{app}"; Flags: ignoreversion
@@ -37,12 +37,15 @@ Source: "..\studio\*"; DestDir: "{app}\studio"; Excludes: "__pycache__,sounds"; 
 Source: "..\tests\*"; DestDir: "{app}\tests"; Excludes: "__pycache__"; Flags: ignoreversion recursesubdirs
 Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs
 
+[Tasks]
+Name: "desktopicon"; Description: "Put a Video Studio icon on the desktop"
+
 [Icons]
 Name: "{group}\Video Studio"; Filename: "{app}\Start Video Studio.bat"; WorkingDir: "{app}"
 Name: "{group}\Stop Video Studio"; Filename: "{app}\Stop Video Studio.bat"; WorkingDir: "{app}"
 Name: "{group}\Set up or repair Video Studio"; Filename: "{app}\Set up Video Studio.bat"; WorkingDir: "{app}"
 Name: "{group}\How to use Video Studio"; Filename: "{app}\HOW TO USE.md"
-Name: "{autodesktop}\Video Studio"; Filename: "{app}\Start Video Studio.bat"; WorkingDir: "{app}"
+Name: "{autodesktop}\Video Studio"; Filename: "{app}\Start Video Studio.bat"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Set up Video Studio.bat"; WorkingDir: "{app}"; Description: "Get ComfyUI, the voices and the models now (about 130 GB, can be stopped and continued)"; Flags: postinstall shellexec skipifsilent

@@ -7,6 +7,7 @@ and clothes the same from shot to shot. The lines are recorded first (DramaBox),
 import json
 import logging
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -160,7 +161,8 @@ SPECKS = ("format=yuv420p,split[sharp][copy];[copy]removegrain=m0=4:m1=0:m2=0[ca
 
 
 def h3_ready():
-    return all((MODELS / f).exists() for f in H3)
+    """H3 films when it is installed, unless VIDEO_STUDIO_FILM_WITH=ltx asks for LTX-2.5, for example for a film that will be shown."""
+    return os.environ.get("VIDEO_STUDIO_FILM_WITH", "").lower() != "ltx" and all((MODELS / f).exists() for f in H3)
 
 
 def filmed(seconds):

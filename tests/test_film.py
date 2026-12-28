@@ -2,7 +2,9 @@
 
 The third shot's first take has a cut in it. The real check has to notice, order a retake, and keep the good one."""
 import json
+import os
 import subprocess
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -15,6 +17,7 @@ import checks
 import engine
 import scene
 
+H3_READY = scene.h3_ready  # the tests replace it
 SCRIPT = {"title": "Test", "seed": 7, "look": "Plain.", "cast": [{"name": "Ann", "look": "a woman", "short": "the woman with brown hair", "voice": "a calm voice"}],
           "shots": [{"cast": ["Ann"], "place": "a kitchen", "set": "one", "action": "Ann waits.", "camera": "Medium shot.", "seconds": 3, "sound": "a fridge hums",
                      "lines": [{"who": "Ann", "text": "You kept the letter."}]},
@@ -181,6 +184,16 @@ class Shots(unittest.TestCase):
             job._clip(1, "still.png", lambda: False)
             self.assertEqual("cache" in self.studio.engine.graphs[-1], wanted)
             (job.work / "shot_001.mp4").unlink()
+
+    def test_a_film_that_will_be_shown_can_be_made_with_the_other_model(self):
+        with tempfile.TemporaryDirectory() as models:
+            for f in scene.H3:
+                (Path(models) / f).parent.mkdir(parents=True, exist_ok=True)
+                (Path(models) / f).touch()
+            with mock.patch.object(scene, "MODELS", Path(models)):
+                for wish, wanted in (("", True), ("LTX", False)):
+                    with mock.patch.dict(os.environ, {"VIDEO_STUDIO_FILM_WITH": wish}):
+                        self.assertEqual(H3_READY(), wanted)
 
     def test_someone_who_is_not_in_the_cast_is_refused(self):
         with self.assertRaisesRegex(engine.StudioError, "Zoe"):

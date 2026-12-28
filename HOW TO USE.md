@@ -2,6 +2,10 @@
 
 Everything runs on this PC. Nothing you add or make is uploaded.
 
+## Set it up, once
+
+Double-click **Set up Video Studio.bat** and answer its questions. It gets everything, which takes hours. If you close it, the next run carries on. **Check setup.bat** shows what is still missing.
+
 ## Open it
 
 1. Open the `VideoStudio` folder.
@@ -79,7 +83,13 @@ The script writer (Qwen 3.8, about two minutes per script) needs **Ollama**. Sta
 
 Allow about 13 minutes for a 5-second shot (15 when it runs cooler), more for longer shots, and more again if some need another take. The app films with MiniMax H3, which kept people looking at each other in the side-by-side tests.
 
-MiniMax H3's licence does not cover use in the US, the EU, the UK or South Korea. If you use this PC there, move the files starting with `minimax_h3` and `qwen3vl_32b_minimax_h3` out of the `models` folder. The app then films with LTX-2.5 instead: 1080p, about 6 to 8 minutes a shot.
+MiniMax H3's licence does not cover use in the US, the EU, the UK or South Korea. It doesn't allow showing its films there either. For a film you want to put online, or if you use this PC there, film with LTX-2.5 instead: 1080p, about 6 to 8 minutes a shot. Close the app, then type this in PowerShell in the VideoStudio folder:
+
+```powershell
+$env:VIDEO_STUDIO_FILM_WITH = "ltx"; & ".\Start Video Studio.bat"
+```
+
+The next normal start uses H3 again.
 
 ### Camera angles that look like real television
 
