@@ -1,6 +1,6 @@
 @echo off
 rem Starts ComfyUI (port 8192) and the Video Studio app (port 8191), then opens the app.
-rem Both can only be reached from this computer. Close the two minimized windows to stop them.
+rem Both can only be reached from this computer. "Stop Video Studio.bat" closes them safely.
 setlocal
 cd /d "%~dp0"
 set "PY=%~dp0app\ComfyUI_windows_portable\python_embeded\python.exe"

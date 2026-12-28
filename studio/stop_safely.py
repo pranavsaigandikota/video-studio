@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 APP, ENGINE = "http://127.0.0.1:8191", "http://127.0.0.1:8192"
 
@@ -27,6 +28,14 @@ def shell(command):
     return subprocess.run(["powershell", "-NoProfile", "-Command", command], capture_output=True, text=True).stdout.strip()
 
 
+def closing(folder):
+    """The command that closes the two programs started from this folder, whatever the folder is called, and no others."""
+    here = str(folder).replace("'", "''")
+    return (f"$here = '{here}\\'; Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object {{ $_.CommandLine -and "
+            "$_.CommandLine.IndexOf($here, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and $_.CommandLine -match ' server\\.py| ComfyUI.main\\.py' } | "
+            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force; 'Closed ' + $_.ProcessId }")
+
+
 state = talk(APP + "/api/state") or {"jobs": []}
 for job in sorted(state["jobs"], key=lambda j: j["state"] == "working"):  # the waiting ones first, so none of them starts
     if job["state"] in ("waiting", "working"):
@@ -43,6 +52,6 @@ else:
     sys.exit("The video engine is still busy. Nothing was closed. Try again in a minute.")
 talk(ENGINE + "/free", {"unload_models": True, "free_memory": True})
 time.sleep(5)
-print(shell("Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -match 'VideoStudio' -and "
-            "$_.CommandLine -match ' server\\.py| ComfyUI.main\\.py' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force; 'Closed ' + $_.ProcessId }"))
-print("Video Studio is closed. Press Continue on a stopped video next time to carry on.")
+closed = shell(closing(Path(__file__).resolve().parent.parent))
+print(closed or "Nothing was running.")
+print("Video Studio is closed. Press Continue on a stopped video next time to carry on." if closed or not state["jobs"] else "Close the two Video Studio windows yourself.")

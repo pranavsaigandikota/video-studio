@@ -1,30 +1,35 @@
 """Reference to video: portraits -> one opening still per shot -> a talking shot -> one finished scene.
 
 Every shot's opening still is built from the same portraits (FLUX.2 Klein), which is what keeps faces
-and clothes the same from shot to shot. LTX-2.5 then animates each still with speech and sound.
+and clothes the same from shot to shot. The lines are recorded first (DramaBox), and the video model
+(MiniMax H3, or LTX-2.5 where H3's licence doesn't apply) then films each still to its recording.
 """
 import json
+import logging
 import math
 import os
 import re
 import shutil
 import subprocess
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import brain
 import checks
-from swap import INPUT, OUTPUT, ROOT, StudioError, media, node, render, run
+from engine import BOX, INPUT, MODELS, NO_WINDOW, OUTPUT, ROOT, Cancelled, StudioError, clean_env, media, missing_from, node, offers, render, run, seconds_of, write_json
+
+log = logging.getLogger("studio.scene")
 
 FPS = 24
 HEAD = {"type": "object", "required": ["left", "top", "right", "bottom"], "properties": {k: {"type": "integer"} for k in ("left", "top", "right", "bottom")}}
 RETAKES = 2  # how many new takes a shot may get when a check finds something wrong
 WIDTH, HEIGHT = 1920, 1088
 LEAD = 0.6  # seconds of quiet acting before a line starts
-BOX = Path(os.environ.get("DRAMABOX", Path.home() / "Tools" / "dramabox"))  # speaks the lines
+LONGEST = 12  # seconds the longest shot can have
 SOUNDS = ROOT / "studio" / "sounds"  # laughs, made once and reused
 BAD = ("morphing, melting face, changing face, distorted features, wide open mouth, exaggerated expression, plastic skin, waxy skin, blurry, "
        "soft focus, warped hands, extra fingers, camera shake, flicker, cartoon, video game, subtitles, on-screen text")
-MODELS = ROOT / "models"
 NEEDS = [
     "diffusion_models/flux-2-klein-4b.safetensors",
     "text_encoders/qwen_3_4b_fp4_flux2.safetensors",
@@ -35,11 +40,12 @@ NEEDS = [
     "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
     "vae/ltx-2.5-video-vae-bf16.safetensors",
     "vae/ltx-2.5-audio-vae-bf16.safetensors",
+    "checkpoints/sam3.1_multiplex_fp16.safetensors",  # counts hands
 ]
 
 
 def missing():
-    gone = [n for n in NEEDS if not (MODELS / n).exists()]
+    gone = missing_from(NEEDS)
     return gone if (BOX / "w" / "dramabox-dit-v1.safetensors").exists() else gone + ["DramaBox"]
 
 
@@ -75,7 +81,7 @@ def still_graph(prompt, refs, size, seed, prefix):
     return g
 
 
-def shot_graph(still, prompt, seconds, seed, prefix, line=None, size=(WIDTH, HEIGHT), fast=False):
+def shot_graph(still, prompt, seconds, seed, prefix, line=None, size=(WIDTH, HEIGHT), fast=False, avoid=""):
     """Animates a still with speech and sound: a half-size pass with the full model, then a gentle 2x refine with the fast one.
     The full model decides the acting, and it keeps faces and mouths far steadier. `fast` skips it.
     `line` is a finished recording, exactly as long as the shot: it stays untouched and the lips follow it."""
@@ -92,7 +98,7 @@ def shot_graph(still, prompt, seconds, seed, prefix, line=None, size=(WIDTH, HEI
         "prep": node("LTXVPreprocess", image=["img", 0], img_compression=8),
         "pos": node("CLIPTextEncode", clip=["clip", 0], text=prompt),
         "neg": node("CLIPTextEncode", clip=["clip", 0],
-                    text=BAD),
+                    text=BAD + avoid),
         "cond": node("LTXVConditioning", positive=["pos", 0], negative=["neg", 0], frame_rate=float(FPS)),
         "guide": node("LTXVDualCFGGuider", model=["unet", 0], positive=["cond", 0], negative=["cond", 1],
                       video_cfg=1.0, audio_cfg=1.0),
@@ -155,7 +161,8 @@ SPECKS = ("format=yuv420p,split[sharp][copy];[copy]removegrain=m0=4:m1=0:m2=0[ca
 
 
 def h3_ready():
-    return all((MODELS / f).exists() for f in H3)
+    """H3 films when it is installed, unless VIDEO_STUDIO_FILM_WITH=ltx asks for LTX-2.5, for example for a film that will be shown."""
+    return os.environ.get("VIDEO_STUDIO_FILM_WITH", "").lower() != "ltx" and all((MODELS / f).exists() for f in H3)
 
 
 def filmed(seconds):
@@ -166,7 +173,12 @@ def filmed(seconds):
     return want + (5 - want) % 17
 
 
-def h3_graph(still, prompt, seconds, seed, prefix, line=None, steps=20):
+# Some of H3's 20 steps can be predicted from the ones before them. Compared with bench.py: much faster, and the same shot to the
+# eye. The numbers are in the readme. A script with "every_step": true is filmed without it, and so is everything on a ComfyUI that doesn't have the node.
+PREDICT = {"reuse_threshold": 0.2, "start_percent": 0.15, "end_percent": 0.9, "max_skip": 2}
+
+
+def h3_graph(still, prompt, seconds, seed, prefix, line=None, steps=20, predict=False):
     """The same job as shot_graph, done by H3 at its native size. The recording is pinned to the first frame."""
     unet, clip, vae, avae = (f.split("/")[1] for f in H3)
     g = {
@@ -184,6 +196,9 @@ def h3_graph(still, prompt, seconds, seed, prefix, line=None, steps=20):
         "frames": node("VAEDecode", samples=["run", 0], vae=["vae", 0]),
         "save": node("SaveImage", images=["frames", 0], filename_prefix=f"{prefix}/f"),
     }
+    if predict:
+        g["cache"] = node("ForecastCache", model=["unet", 0], **PREDICT)
+        g["guider"]["inputs"]["model"] = ["cache", 0]
     if line:
         g["line"] = node("LoadAudio", audio=line)
         g["pin"] = node("MiniMaxH3AddGuide", positive=["cond", 0], latent=["cond", 1], frame_idx=0, audio_vae=["avae", 0], audio=["line", 0])
@@ -218,7 +233,7 @@ def tighten(voice, longest=0.32):
     that sounds acted, and it stretched the shot to eight seconds, which is where the video model starts cutting to other views."""
     log = subprocess.run(["ffmpeg", "-v", "info", "-i", str(voice), "-af", f"silencedetect=n=-38dB:d={longest}", "-f", "null", "-"],
                          capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
-    total = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", voice]))
+    total = seconds_of(voice)
     starts, ends = [float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", log)], [float(x) for x in re.findall(r"silence_end: ([\d.]+)", log)]
     cuts = []
     for a, b in zip(starts, ends + [total] * len(starts)):
@@ -247,7 +262,7 @@ class SceneJob:
     def __init__(self, job_id, script):
         self.id, self.script = job_id, script
         self.cast = {p["name"].strip(): p for p in script.get("cast", []) if p.get("name", "").strip()}
-        self.shots, self.faces, self.calm, self.hush = script.get("shots", []), {}, set(), set()
+        self.shots, self.faces = script.get("shots", []), {}
         if not self.shots:
             raise StudioError("Add at least one shot.")
         for i, shot in enumerate(self.shots, 1):
@@ -255,16 +270,43 @@ class SceneJob:
                 if name not in self.cast:
                     raise StudioError(f"Shot {i} mentions {name}, who isn't in the cast.")
             shot["seconds"] = max(2, min(10, int(shot.get("seconds") or 5)))
-        self.count = len(self.shots)
+        self.count, self.unchecked = len(self.shots), set()
         self.look = script.get("look", "").strip()
         self.delivery = script.get("delivery", "").strip() or "in a low, calm murmur, barely changing expression"
         self.seed = int(script.get("seed") or 7)
         self.work = OUTPUT / "studio" / self.id
         self.staged = INPUT / "studio" / self.id
 
+    @contextmanager
+    def _timed(self, stage):
+        """Adds the time a stage took to timings.json. A stage that is continued or repeated adds up, and a failed one counts too."""
+        began = time.monotonic()
+        try:
+            yield
+        finally:
+            took = time.monotonic() - began
+            log.info("%s: %s took %.1f s", self.id, stage, took)
+            spent = self.timings()
+            past = spent.get(stage, {"seconds": 0, "runs": 0})
+            spent[stage] = {"seconds": round(past["seconds"] + took, 1), "runs": past["runs"] + 1}
+            write_json(self.work / "timings.json", spent, indent=1)
+
+    def timings(self):
+        f = self.work / "timings.json"
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
     def _takes(self):
         f = self.work / "takes.json"
-        return json.loads(f.read_text()) if f.exists() else {}
+        return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+    def _marked(self, what, k):
+        """Whether a check asked for something special in later takes of shot k: "calm" for still hands, "hush" for closed lips."""
+        return k in self._takes().get(what, [])
+
+    def _mark(self, what, k):
+        takes = self._takes()
+        takes[what] = sorted({*takes.get(what, []), k})
+        write_json(self.work / "takes.json", takes)
 
     def _seed(self, k, clip=False):
         takes = self._takes()
@@ -273,7 +315,7 @@ class SceneJob:
     def _next_take(self, key):
         takes = self._takes()
         takes[key] = takes.get(key, 0) + 1
-        (self.work / "takes.json").write_text(json.dumps(takes))
+        write_json(self.work / "takes.json", takes)
 
     def _stage(self, source, name):
         self.staged.mkdir(parents=True, exist_ok=True)
@@ -366,7 +408,7 @@ class SceneJob:
                 who += (f" Image {len(refs)} is the same scene a moment earlier, from another camera position. Continue it: the same people in the same seats or "
                         "standing places, the same table and furniture between and around them, the same objects, clothes, hair and light. "
                         "Only the camera has moved, so don't copy its framing.")
-            if k in self.calm and shot.get("gesture"):
+            if self._marked("calm", k) and shot.get("gesture"):
                 # Asking for the same gesture again gave the same extra hands. The camera model can make the gesture itself, from a plain pose.
                 action = action.replace(shot["gesture"], "Everyone keeps still, with exactly two arms and two hands each"
                                         + (f", held as in image {len(refs)}." if first is not None else ", relaxed and low."))
@@ -484,18 +526,17 @@ class SceneJob:
                 people[name]["sample"] = str(sample)
         folder, best = self.work / "voices", {}
         folder.mkdir(parents=True, exist_ok=True)
-        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
-        env.update(PYTHONNOUSERSITE="1", PYTHONUTF8="1", HF_HUB_OFFLINE="1", DRAMABOX=str(BOX))
+        env = clean_env(PYTHONNOUSERSITE="1", PYTHONUTF8="1", HF_HUB_OFFLINE="1", DRAMABOX=str(BOX))
         brain.start()  # frees the graphics card
         for take in range(RETAKES + 1):
             if cancelled():
-                raise StudioError("Cancelled.")
+                raise Cancelled
             say(f"Recording {len(todo)} lines")
             lines = [{"id": f"{key}_take{take}", "who": line["who"], "seed": self._seed(int(key.split("-")[0])) + take * 17, "prompt":
                       f"A {people[line['who']]['noun']} {manner(line if take < RETAKES else {})}, \"{line['text']}\""} for key, line in todo.items()]
             (folder / "lines.json").write_text(json.dumps({"out": str(folder), "people": people, "lines": lines}), encoding="utf-8")
             made = subprocess.run([str(BOX / "env" / "Scripts" / "python.exe"), str(ROOT / "studio" / "actors.py"), str(folder / "lines.json")], cwd=BOX / "db",
-                                  env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                                  env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
             files = {key: folder / f"{key}_take{take}.wav" for key in todo}
             if made.returncode or not all(f.exists() for f in files.values()):
                 raise StudioError("DramaBox stopped: " + ((made.stderr or made.stdout).strip().splitlines() or ["no message"])[-1][:300])
@@ -516,11 +557,10 @@ class SceneJob:
             out = folder / f"{key}.wav"
             trim(f, out, h["start"], h["end"], *h.get("room", ()))
             tighten(out)
-            long = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out]))
-            done[key] = {"file": out.name, "seconds": round(long, 2), "match": round(match, 2)}
+            done[key] = {"file": out.name, "seconds": round(seconds_of(out), 2), "match": round(match, 2)}
         if todo and any(key not in done for key in todo):
             raise StudioError("DramaBox couldn't say one of the lines. Try different words.")
-        (self.work / "voices.json").write_text(json.dumps(done), encoding="utf-8")
+        write_json(self.work / "voices.json", done)
 
     def _laugh_kind(self, k):
         said = self.shots[k].get("sound", "").lower()
@@ -532,8 +572,10 @@ class SceneJob:
         for k, shot in enumerate(self.shots):
             mine = [spoken[f"{k}-{i}"]["seconds"] for i in range(len(shot.get("lines", []))) if f"{k}-{i}" in spoken]
             if mine:
+                if LEAD + sum(mine) + 0.35 * (len(mine) - 1) > LONGEST:
+                    raise StudioError(f"The lines in shot {k + 1} take {sum(mine):.0f} seconds to say, and one shot can be {LONGEST} at most. Split them over two shots.")
                 tail = {"big": 1.5, "chuckle": 0.9, None: 0.5}[self._laugh_kind(k)]
-                shot["seconds"] = max(3, min(12, math.ceil(LEAD + sum(mine) + 0.35 * (len(mine) - 1) + tail - 0.2)))
+                shot["seconds"] = max(3, min(LONGEST, math.ceil(LEAD + sum(mine) + 0.35 * (len(mine) - 1) + tail - 0.2)))
 
     def _track(self, k, folder):
         """One sound file, exactly as long as the shot, with its lines in place."""
@@ -586,23 +628,44 @@ class SceneJob:
         if lines and all(line.get("offscreen") for line in lines):  # a narrator: nobody's lips may follow the voice
             run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", filmed(seconds) / FPS, self.staged / "silence.wav"])
         follow = self.staged / "silence.wav" if lines and all(line.get("offscreen") for line in lines) else talk
-        if not lines and k in self.hush:  # somebody spoke here in the last take: a silent recording to follow keeps the lips shut
+        if not lines and self._marked("hush", k):  # somebody spoke here in the last take: a silent recording to follow keeps the lips shut
             run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", filmed(seconds) / FPS, self.staged / "silence.wav"])
             follow = talk = self.staged / "silence.wav"
-        film, prompt = (h3_graph, f"{self.look} One continuous take from a single camera position. The framing stays exactly as in the first frame, with everyone in view until the end. {self._prompt(k)} No music.") if h3_ready() else (shot_graph, self._prompt(k))
-        render(film(still, prompt, seconds, self._seed(k, True), f"studio/{self.id}/raw_{k:03d}",
-                          follow.relative_to(INPUT).as_posix() if follow else None), cancelled)
-        frames, sound = sorted(folder.glob("f_*.png")), [talk] if talk else sorted(folder.glob("sound*"))
-        if len(frames) < seconds * FPS or not sound:
-            raise StudioError(f"Shot {k + 1} came back incomplete.")
+        shot = (still, self.film_prompt(k), seconds, self._seed(k, True), f"studio/{self.id}/raw_{k:03d}", follow.relative_to(INPUT).as_posix() if follow else None)
+        render(h3_graph(*shot, predict=not self.script.get("every_step") and offers("ForecastCache")) if h3_ready() else shot_graph(*shot, avoid=self._strangers(k)), cancelled)
         part = out.with_name(f"shot_{k:03d}.part.mp4")
-        run(["ffmpeg", "-y", "-v", "error", "-framerate", FPS, "-start_number", int(frames[0].stem.split("_")[1]),
-             "-i", folder / "f_%05d_.png", "-i", sound[0], "-t", seconds, *(["-vf", SPECKS] if h3_ready() else []), "-c:v", "libx264", "-crf", "12",
-             "-preset", "slow", "-pix_fmt", "yuv420p", "-af", "aresample=48000,apad", "-ac", "2", "-c:a", "aac",
-             "-b:a", "256k", part])
+        self.encode(folder, talk, seconds, part)
         part.replace(out)
         shutil.rmtree(folder, ignore_errors=True)
         return out
+
+    def _strangers(self, k):
+        return (", second person" if len(self._people(k)) == 1 else "") + ", another person entering the picture, stranger, crowd, film crew, light stand"
+
+    def film_prompt(self, k):
+        if not h3_ready():
+            # LTX films what it reads. "On a tripod" put a stand in the picture, and a close-up with "eye contact" and
+            # "at someone out of view" brought in a stranger to look at.
+            said, people = self._prompt(k).replace(", at someone out of view", ""), self._people(k)
+            said = said.replace("Static locked-off camera on a tripod.", "The camera is fixed: no zoom, no movement.")
+            if len(people) == 1:
+                who = self._describe(k, people[0])
+                said = re.sub(r'"[^"]*"|[^.!?"]*\beye contact\b[^.!?"]*[.!?]', lambda m: m[0] if m[0][0] == '"' else "", said)  # not in what they say
+                said += f" {who[0].upper()}{who[1:]} is alone in the picture from beginning to end."
+            return said if self._moving(k) else f"{said} The framing stays exactly as in the first frame until the end."
+        return (f"{self.look} One continuous take from a single camera position. The framing stays exactly as in the first frame, "
+                f"with everyone in view until the end. {self._prompt(k)} No music.")
+
+    @staticmethod
+    def encode(folder, talk, seconds, out):
+        """Turns the filmed frames and their sound into one clip."""
+        frames, sound = sorted(folder.glob("f_*.png")), [talk] if talk else sorted(folder.glob("sound*"))
+        if len(frames) < seconds * FPS or not sound:
+            raise StudioError("The shot came back incomplete.")
+        run(["ffmpeg", "-y", "-v", "error", "-framerate", FPS, "-start_number", int(frames[0].stem.split("_")[1]),
+             "-i", folder / "f_%05d_.png", "-i", sound[0], "-t", seconds, *(["-vf", SPECKS] if h3_ready() else []), "-c:v", "libx264", "-crf", "12",
+             "-preset", "slow", "-pix_fmt", "yuv420p", "-af", "aresample=48000,apad", "-ac", "2", "-c:a", "aac",
+             "-b:a", "256k", out])
 
     def parts(self):
         found = []
@@ -618,10 +681,10 @@ class SceneJob:
         self._note(k, None)
         if (self.work / "voices.json").exists():
             spoken = {key: v for key, v in self._spoken().items() if not key.startswith(f"{k}-")}
-            (self.work / "voices.json").write_text(json.dumps(spoken), encoding="utf-8")
+            write_json(self.work / "voices.json", spoken)
             for old in (self.work / "voices").glob(f"{k}-*.wav"):
                 old.unlink()
-        for name in (f"still_{k:03d}.png", f"shot_{k:03d}.mp4"):
+        for name in (f"still_{k:03d}.png", f"shot_{k:03d}.mp4", f"still_{k:03d}.best.png", f"shot_{k:03d}.best.mp4"):
             (self.work / name).unlink(missing_ok=True)
 
     # ---------- automatic checks and retakes ----------
@@ -637,18 +700,20 @@ class SceneJob:
         if problems is not None:
             notes[str(k)] = problems
         self.work.mkdir(parents=True, exist_ok=True)
-        (self.work / "notes.json").write_text(json.dumps(notes), encoding="utf-8")
+        write_json(self.work / "notes.json", notes)
 
     def _looks(self, pictures, cancelled):
         """Problems seen in each picture, for {shot: [pictures]}."""
-        found, counted = {}, checks.hands({f"{k}/{n}": f for k, files in pictures.items() for n, f in enumerate(files)}, self.staged / "check", cancelled)
-        brain.start()
-        try:
+        found, counted = {k: [] for k in pictures}, {}
+        with self._optional(pictures, "count hands"):
+            counted = checks.hands({f"{k}/{n}": f for k, files in pictures.items() for n, f in enumerate(files)}, self.staged / "check", cancelled)
+        for k, files in pictures.items():
+            found[k] = [w for n in range(len(files)) for w in counted.get(f"{k}/{n}", [])]
+        with self._optional(pictures, "look at the pictures"), self._reader():
             for k, files in pictures.items():
                 if cancelled():
-                    raise StudioError("Cancelled.")
+                    raise Cancelled
                 wrong = [w for f in files for w in checks.look(f, len(self._people(k)), self._to_camera(k), bool(self.shots[k].get("lines")))]
-                wrong += [w for n in range(len(files)) for w in counted[f"{k}/{n}"]]
                 order = self._people(k)
                 for name, spot in zip(order, {1: [""], 2: ["left", "right"], 3: ["left", "middle", "right"]}.get(len(order), [])):
                     if name not in self.faces:
@@ -657,10 +722,28 @@ class SceneJob:
                     if self.shots[k].get("close"):  # cut off at the chest, a long sleeve looks like a short one
                         seen["sleeves"] = "not visible"
                     wrong += checks.same_person(seen, self.faces[name])
-                found[k] = list(dict.fromkeys(wrong))
+                found[k] = list(dict.fromkeys(wrong + found[k]))
+        return found
+
+    @contextmanager
+    def _reader(self):
+        """The language model is on the graphics card only inside this block."""
+        brain.start()
+        try:
+            yield
         finally:
             brain.stop()
-        return found
+
+    @contextmanager
+    def _optional(self, shots, what):
+        """A check that can't run costs a note on the shot, never the film."""
+        try:
+            yield
+        except Cancelled:
+            raise
+        except StudioError as e:
+            log.error("Couldn't %s: %s", what, e)
+            self.unchecked.update(shots)
 
     def _check_stills(self, portraits, cancelled, say):
         """Looks at every opening picture before the slow part, and makes a new one where something is wrong."""
@@ -682,7 +765,7 @@ class SceneJob:
                     say(f"Remaking opening picture {k + 1}: {', '.join(best[k][0])}")
                     self._next_take(str(k))
                     if any("hands" in w for w in best[k][0]):
-                        self.calm.add(k)
+                        self._mark("calm", k)
                     (self.work / f"still_{k:03d}.png").unlink()
                     self._still(k, portraits, cancelled)
         for k, (_, keep) in best.items():
@@ -697,19 +780,17 @@ class SceneJob:
         looks = self._looks({k: [checks.frame(c, self.shots[k]["seconds"] * at, folder / f"{k}_{n}.png") for n, at in enumerate((0.5, 0.9))]
                              for k, c in clips.items()}, cancelled)
         # one speaker on screen: do the lips follow the voice?
-        brain.start()
-        try:
+        with self._optional(clips, "read lips"), self._reader():
             for k, c in clips.items():
                 seen = {line["who"] for line in self.shots[k].get("lines", []) if not line.get("offscreen")}
                 if len(seen) == 1 and not cancelled():
                     looks[k] = list(looks[k]) + checks.lips(c, self._describe(k, seen.pop()), folder / f"lips_{k}")
-        finally:
-            brain.stop()
         shutil.rmtree(folder, ignore_errors=True)
         found, talking = {}, checks.voices([c for k, c in clips.items() if not self.shots[k].get("lines")])
         for k, c in clips.items():
             cut = checks.jumps(c) + (["somebody talks in a silent shot"] if c in talking else [])  # worse than any single blemish
-            found[k] = (cut + list(looks[k]), len(looks[k]) + 3.0 * len(cut))
+            # a stranger walking in is worse than a small blemish, and used to win when the other take only had stiff lips
+            found[k] = (cut + list(looks[k]), sum(2.5 if "people instead of" in p else 1.0 for p in looks[k]) + 3.0 * len(cut))
         return found
 
     def _check_clips(self, stills, todo, cancelled, say):
@@ -728,14 +809,15 @@ class SceneJob:
                 for k in todo:
                     say(f"Retaking shot {k + 1}: {', '.join(best[k][0])}")
                     if "somebody talks in a silent shot" in best[k][0]:
-                        self.hush.add(k)
+                        self._mark("hush", k)
                     self._next_take(f"clip {k}")
                     (self.work / f"shot_{k:03d}.mp4").unlink()
                     self._clip(k, stills[k], cancelled)
         for k, (problems, _, keep) in best.items():
             keep.replace(self.work / f"shot_{k:03d}.mp4")
             unclear = any(v.get("match", 1) < 0.95 for key, v in self._spoken().items() if key.startswith(f"{k}-"))
-            self._note(k, problems + (["the words may not match the script"] if unclear else []))
+            self._note(k, problems + (["the words may not match the script"] if unclear else [])
+                       + (["not everything could be checked"] if k in self.unchecked else []))
 
     def run(self, progress=lambda done, total, note=None: None, cancelled=lambda: False):
         if missing():
@@ -744,27 +826,41 @@ class SceneJob:
         if any(self.work.glob("shot_*.mp4")) and not (self.work / "voices.json").exists():
             raise StudioError("This one was made with an older version of the app. Make it again from its script to get the new quality.")
         self.staged.mkdir(parents=True, exist_ok=True)
+        for kept in [*self.work.glob("still_*.best.png"), *self.work.glob("shot_*.best.mp4")]:  # stopped during a retake: the best take so far counts
+            if not (main := kept.with_name(kept.name.replace(".best", ""))).exists():
+                kept.replace(main)
         progress(0, self.count)
-        portraits = {n: self._portrait(i, p, cancelled) for i, (n, p) in enumerate(self.cast.items())}
+        with self._timed("portraits"):
+            portraits = {n: self._portrait(i, p, cancelled) for i, (n, p) in enumerate(self.cast.items())}
         # All stills first: the image and video models then each load once instead of swapping every shot.
-        for k in range(self.count):
-            self._still(k, portraits, cancelled)
+        with self._timed("stills"):
+            for k in range(self.count):
+                self._still(k, portraits, cancelled)
         checking = self.script.get("check", True) and not brain.missing()
         if checking:
-            self._check_stills(portraits, cancelled, lambda note: progress(0, self.count, note))
+            with self._timed("checking stills"):
+                self._check_stills(portraits, cancelled, lambda note: progress(0, self.count, note))
         stills = [self._still(k, portraits, cancelled) for k in range(self.count)]
-        self._speak(cancelled, lambda note: progress(0, self.count, note))
+        with self._timed("voices"):
+            self._speak(cancelled, lambda note: progress(0, self.count, note))
         self._fit()
         progress(0, self.count, "Making the background sounds")
-        self._sounds(cancelled)
+        with self._timed("background sounds"):
+            self._sounds(cancelled)
         for k in range(self.count):
             progress(k, self.count)
-            self._clip(k, stills[k], cancelled)
+            with self._timed(f"filming shot {k + 1}"):
+                self._clip(k, stills[k], cancelled)
         if checking:
-            self._check_clips(stills, [k for k in range(self.count) if str(k) not in self.notes()], cancelled,
-                              lambda note: progress(self.count - 1, self.count, note))
+            with self._timed("checking shots"):  # includes any retakes
+                self._check_clips(stills, [k for k in range(self.count) if str(k) not in self.notes()], cancelled,
+                                  lambda note: progress(self.count - 1, self.count, note))
+        elif self.script.get("check", True):
+            for k in range(self.count):
+                self._note(k, ["not checked, because Ollama wasn't running"])
         progress(self.count, self.count)
-        return self.assemble()
+        with self._timed("joining"):
+            return self.assemble()
 
     def _brightness(self, clip):
         out = run(["ffmpeg", "-v", "error", "-i", clip, "-vf", "fps=2,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",

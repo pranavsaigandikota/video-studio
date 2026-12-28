@@ -1,18 +1,71 @@
 # Video Studio
 
-A local app that turns a story idea into a short film with voices, lip sync and sound, on one 16 GB graphics card. It writes the script, casts the people, draws the opening pictures, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
+**Type a story idea, get a short film with voices, lip sync and sound. Everything runs on your own PC.** Video Studio writes the script, casts the people, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
 
-It also has a second tool that replaces one person in a clip with someone from a photo.
+[![MIT licence](https://img.shields.io/github/license/pranavsaigandikota/video-studio)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![Runs locally](https://img.shields.io/badge/runs-on%20your%20PC-2ea44f)
 
-![Four opening pictures from one short film: two people at a café table, from different camera angles](docs/opening-pictures.jpg)
+**[Download](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
 
-*Opening pictures for "The Train", drawn by the app from a short screenplay. These are the still pictures each shot starts from, not frames of the finished film ([why](#licences)).*
+[![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](docs/the-toaster.gif)](docs/the-toaster.mp4)
+
+*"The Toaster", made with AI from five short sentences. [Watch it with sound](docs/the-toaster.mp4). One of its four shots was filmed again after a bug was fixed ([the whole story](#where-it-stands)).*
+
+**It throws away its own bad takes.** Here a stranger and a light stand walked into a close-up of one woman. The app noticed:
+
+![Left, rejected by the app: two people instead of one. Right, the take that was kept: the woman alone](docs/rejected-and-kept.jpg)
+
+## Set it up
+
+You need Windows 10 or 11, internet for the setup, and about 150 GB of free space (220 GB with every option). You also need a free Hugging Face account for one of the models, LTX-2.5.
+
+1. **[Download the ZIP](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip)** and unpack it on a disk with enough space, best a fast SSD.
+2. Double-click **Set up Video Studio.bat**. It finds your graphics card, asks a few questions, and gets everything else: ComfyUI, ffmpeg, the voices, the checks, the script writer and the models.
+3. When it is done, double-click **Start Video Studio.bat**. Your browser opens the app.
+
+The download is about 130 GB, so it can take hours. You can close the window at any time: the next run carries on where it stopped. Every model file is compared with its known checksum.
+
+**What it asks**
+
+| Question | What to answer |
+|---|---|
+| Do you want MiniMax H3 too? (43 GB) | It films the most natural shots, but its [licence](#licences) leaves out the US, the EU, the UK and South Korea. Say no if you are there. |
+| Do you want to swap people in your own videos? (27 GB) | Only for the second tool. You can run the setup again later. |
+| Your Hugging Face token | LTX-2.5 can only be downloaded after you accept its licence. The setup opens the page and says where to make a read token. The token is used once and not saved. |
+
+**Which graphics card?** The setup turns none away, but be ready for differences:
+
+| Card | What to expect |
+|---|---|
+| NVIDIA with 16 GB | This is what it was built and measured on, together with 64 GB of memory. |
+| NVIDIA with less | Not tested. ComfyUI moves what doesn't fit into normal memory, so it is slower and may run out. The setup picks a smaller script writer. |
+| AMD or Intel Arc | Not tested. The setup gets ComfyUI's version for your card, but the voices need NVIDIA. |
+
+The setup is new. Its parts are tested, and all 44 download addresses were checked on 28 December 2026, but it hasn't yet been run from start to finish on a PC that never had Video Studio. If it stops, it says why. Please [tell us](https://github.com/pranavsaigandikota/video-studio/issues/new).
+
+## Your first film
+
+1. Start the app and wait until the top of the page says **Ready**.
+2. Open **Make a scene**. Under **Start with an idea**, paste this:
+
+   > Two coworkers in a hardware shop argue about who keeps moving the ladder. Their quiet boss is standing right behind them. Dry humour.
+
+3. Pick the shortest length and press **Write it and make the video**.
+4. Come back later. Each shot takes minutes, and a 20-second film can take an hour or more.
+5. The film is under **Your videos** and in the `Finished videos` folder. If you don't like a shot, press **Redo shot** under it. The others stay.
+
+[HOW TO USE.md](HOW%20TO%20USE.md) explains your own characters, photos and voices, writing every shot yourself, camera angles, and swapping a person.
 
 ## What goes in, what comes out
 
 **In:** anything from one sentence to a full screenplay. You can add people with a description, a photo and about 10 seconds of their voice. Lines in "quotes" are kept word for word, up to 14 words each. Everything you leave out is decided for you, or you can edit every shot before filming.
 
 **Out:** a full HD video, plus every clip and the script, in one folder per film.
+
+Every shot starts from a still picture. These four are for another film, "The Train":
+
+![Four opening pictures from one short film: two people at a café table, from different camera angles](docs/opening-pictures.jpg)
 
 Only use photos and voices of yourself or people who agreed. The app asks you to confirm that.
 
@@ -65,8 +118,28 @@ Most of the work was finding out why results looked fake. These are the problems
 | A shot cut to another view by itself | Long shots, and words that didn't match the opening picture | Shorter shots, long pauses trimmed, and a check for jumps |
 | The voice read its directions aloud ("This is flatly. It smells like a fire.") | Directions that began with "says" | They begin with "speaks", and stray words are cut off |
 | A story's photograph never appeared | The script forgot it, or the camera was too close | The script lists the objects that matter and keeps them in view |
+| A stranger and a light stand walked into a close-up (LTX-2.5) | It films what it reads: "on a tripod", "eye contact", "at someone out of view" | Those words are left out. On the two seeds that had failed, the stranger was gone |
+| The app kept a take with a stranger in it | Every mistake counted the same | An extra person now counts more than stiff lips |
 | A character mumbled in a silent shot | The video model makes its own sound when there is no line | A stricter instruction, a check, and a retake that follows silence |
 | The graphics driver logged errors | Programs were force-stopped at full load | `Stop Video Studio.bat` lets the current step finish first |
+
+### How well the checks work
+
+Each check was tried on real mistakes from earlier films and on mistakes made on purpose, such as a changed word or a hidden cut. "Caught" is how many bad ones it found. "False alarms" is how many good ones it rejected, which costs a retake.
+
+| Mistake | Caught | False alarms |
+|---|---|---|
+| Sudden cut inside a shot | 28 of 28 | 0 of 39 |
+| One wrong word in a line | 53 of 53 | 1 of 15 |
+| Lips that stay shut while the voice speaks | 17 of 17 | 0 of 17 |
+| Talking in a silent shot | 34 of 35 | 0 of 7 |
+| Too many or too few people | 103 of 103 | 2 of 103 |
+| Someone looking into the camera | 18 of 18 | 0 of 68 |
+| A third hand | 5 of 6 | 0 of 102 |
+| The wrong person in a role | **38 of 96** | 9 of 141 |
+| The same person twice | **1 of 5** | 0 of 51 |
+
+These numbers are flattering. All of the material came from this one PC, some limits were set using part of it, and small counts say little: 5 of 6 fits a true rate anywhere between 44% and 97%. The last two checks are weak. The wrong person is mostly missed when two people have similar hair, skin tone and sleeves, so look out for both yourself. [All ranges and misses](docs/evaluation.json), measured with `studio/evaluate.py`.
 
 ### Choosing the video model
 
@@ -77,22 +150,34 @@ The same shots were filmed with both models, using the same recorded line. This 
 | Where people look | At each other | They drift towards the camera |
 | Skin and walls | Sharper | A bit softer |
 | Size | 1344x768 | 1920x1080 |
-| Time for a 5-second shot | About 13 minutes | About 6 minutes |
+| Time for a 5-second shot | About 13 minutes (8 with the [step prediction](#speed-and-heat) added later) | About 6 minutes |
 
 H3 looked more natural, so the app uses it when it is installed. LTX-2.5 is the fallback, and it also makes the laughs and room sounds.
 
 ### Speed and heat
 
-Measured on an RTX 4070 Ti SUPER (16 GB) with 64 GB of memory:
+Measured on an RTX 4070 Ti SUPER (16 GB) with 64 GB of memory, filming with MiniMax H3.
 
-| Power limit | Temperature while filming | Time per short shot |
+ComfyUI can predict some of the 20 steps instead of computing them (its `ForecastCache` node). One 5-second shot, filmed both ways with the same seed at 200 W:
+
+| | Every step computed | Some steps predicted |
 |---|---|---|
-| 285 W (normal) | 73–74°C | About 13 minutes |
-| 200 W (`Run cooler.bat`) | 64–66°C | About 15 minutes |
+| Time | 14 min 40 s | **8 min 22 s** |
+| Highest temperature | 67°C | 67°C |
+| Sudden jumps | none | none |
+
+That is 1.75 times as fast. The two results are nearly the same picture (structural similarity 0.97, where 1.0 is identical), and predicting is now the default. Two more shots took 8 and 12 minutes instead of about 14 and 21 in an earlier film, but those weren't timed side by side. To film every step, put `"every_step": true` in the script.
+
+`Run cooler.bat` limits the card to 200 W. Filming then stays at 64–67°C instead of 73–74°C, and takes about 15% longer.
 
 ## Where it stands
 
-Four short films of 15 to 30 seconds are finished. **None of them is fully hands-off yet.** The first was scripted by hand. The app wrote the other three from an idea or a screenplay, but in two of those, opening pictures or a camera angle were changed by hand before filming, and two needed stray words cut out afterwards. The causes were then fixed in the app. The newest fixes have been tested in parts, not yet in a full film.
+Five short films of 15 to 30 seconds are finished.
+
+- **The newest one, "The Toaster",** was made from five short sentences with nobody helping. The 17-second film took 58 minutes at 200 W with LTX-2.5, including four retakes the app ordered itself. Three of the four shots passed every check. In the close-up a stranger walked into every take, and the app said so under the shot. The cause was then fixed, and that one shot was filmed again.
+- **The four before it** needed help: the first was scripted by hand, two had opening pictures or a camera angle changed by hand, and two needed stray words cut out.
+
+What still went wrong in "The Toaster": a calendar appears on the wall between two shots, the toaster moves from the floor to the table, and the script ignored the wish that the woman gets the last word.
 
 **Works best:** two people talking in one room, all sitting or all standing.
 
@@ -101,12 +186,58 @@ Four short films of 15 to 30 seconds are finished. **None of them is fully hands
 **Known weak points**
 - Rooms can change slightly between shots: a cabinet gets taller, a clock appears.
 - Close-up backgrounds are softer than the rest.
+- The same person appearing twice, and two similar people trading places, are usually missed.
 - A single floating hand can slip past the hand check.
 - No check can tell whether a voice or a movement *feels* natural. Watch the film, and press **Redo shot** where it doesn't.
 
-## Set it up
+## The code
 
-There is no installer. This is what the app expects, on Windows with an NVIDIA card with 16 GB or more, 64 GB of memory and about 160 GB of free space. It has only been run on one PC.
+| File | What it does |
+|---|---|
+| `studio/server.py`, `index.html` | The app: page, job queue, heat guard |
+| `studio/writer.py`, `brain.py` | Turns an idea into a script and camera plan, and enforces the rules learned above |
+| `studio/scene.py` | Portraits, opening pictures, filming, retakes, joining |
+| `studio/actors.py` | Speaks the lines with DramaBox |
+| `studio/checks.py`, `ears.py`, `eyes.py` | The checks |
+| `studio/engine.py` | The connection to ComfyUI, and what every part shares |
+| `studio/swap.py` | Person swap |
+| `studio/bench.py`, `evaluate.py` | Measure filming speed, and how well the checks work |
+| `studio/setup.py`, `files.json` | The setup, and every download with its version and checksum |
+| `studio/check_setup.py` | Says what is still missing on a computer |
+| `studio/stop_safely.py` | Closes everything without cutting off the graphics card mid-step |
+| `studio/scripts/` | Example scripts. The `make_*.py` files write them |
+| `tests/` | Automated tests. They need ffmpeg, but no graphics card or models |
+
+### Tests
+
+```powershell
+app\ComfyUI_windows_portable\python_embeded\python.exe tests\run.py
+```
+
+98 tests run in under half a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
+
+### When something goes wrong
+
+A film takes an hour, so one small failure must not cost it. Each of these has a test.
+
+| What happens | What the app does |
+|---|---|
+| ComfyUI answers late or breaks off an answer | Keeps asking for three minutes. The render goes on meanwhile |
+| ComfyUI restarts in the middle of a shot | Notices that its render is gone and says so, instead of waiting forever |
+| The app or the PC stops | Every finished picture, line and shot is on disk. **Continue** films only what is missing |
+| One job crashes, or its state can't be saved | The next job in the queue still runs, and so does the heat guard |
+| Windows locks a file while it is being replaced | Tries again. Files are written completely or not at all |
+| The disk is almost full | Says so before the work starts |
+| A check can't run | The film goes on, the shot is marked as not fully checked, and the reason is in `logs/studio.log` |
+| The card is still hot when a film ends | The next film in the queue waits too |
+| Another website tries to reach the app through the browser | Refused, and so are file paths inside scripts |
+
+## Setting it up by hand
+
+`Set up Video Studio.bat` does all of this. These are the parts, for anyone who wants to place them or use an existing copy.
+
+<details>
+<summary><b>The steps</b></summary>
 
 1. Clone this repository.
 2. Unpack [ComfyUI portable](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.50.0) (0.50.0) into `app`, so that `app\ComfyUI_windows_portable\python_embeded` exists. No add-on nodes are needed.
@@ -146,11 +277,13 @@ There is no installer. This is what the app expects, on Windows with an NVIDIA c
    ```
 
    Save [YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) as `tools\eyes\yunet.onnx`.
-9. Double-click **Start Video Studio.bat**. The app opens at http://127.0.0.1:8191 and lists anything that is missing. It can only be reached from the same computer.
+9. Double-click **Check setup.bat**. It lists what is there and what is missing, and changes nothing.
+10. Double-click **Start Video Studio.bat**. The app opens at http://127.0.0.1:8191 and lists anything that is missing. It can only be reached from the same computer.
 
-[HOW TO USE.md](HOW%20TO%20USE.md) explains the app itself.
+</details>
 
-### Models
+<details>
+<summary><b>The models, and which folder they go in</b></summary>
 
 | Used for | Files | Folder | Source |
 |---|---|---|---|
@@ -163,20 +296,108 @@ There is no installer. This is what the app expects, on Windows with an NVIDIA c
 | Person swap | `umt5_xxl_fp8_e4m3fn_scaled`<br>`clip_vision_h`<br>`wan_2.1_vae` | `text_encoders`<br>`clip_vision`<br>`vae` | [Comfy-Org/Wan-2.1](https://huggingface.co/Comfy-Org/Wan-2.1) |
 | Person swap, fast mode | `lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16` | `loras` | [Kijai/WanVideo_comfy](https://huggingface.co/Kijai/WanVideo_comfy) |
 
-All files end in `.safetensors`.
+All files end in `.safetensors`. [studio/files.json](studio/files.json) has the exact versions, sizes and checksums.
 
-## The code
+</details>
 
-| File | What it does |
-|---|---|
-| `studio/server.py`, `index.html` | The app: page, job queue, heat guard |
-| `studio/writer.py`, `brain.py` | Turns an idea into a script and camera plan, and enforces the rules learned above |
-| `studio/scene.py` | Portraits, opening pictures, filming, retakes, joining |
-| `studio/actors.py` | Speaks the lines with DramaBox |
-| `studio/checks.py`, `ears.py`, `eyes.py` | The checks |
-| `studio/swap.py` | Person swap, and the connection to ComfyUI |
-| `studio/stop_safely.py` | Closes everything without cutting off the graphics card mid-step |
-| `studio/scripts/` | Example scripts. The `make_*.py` files write them |
+## Troubleshooting
+
+Click a problem to see the fix.
+
+<details>
+<summary><b>The setup stopped</b></summary>
+
+It says why. Fix that, for example a lost connection or a full disk, and double-click **Set up Video Studio.bat** again. It carries on where it stopped. If it says a page must be accepted first, open that page, sign in to Hugging Face, accept the licence there and run the setup again.
+
+</details>
+
+<details>
+<summary><b>Windows warns about the .bat file</b></summary>
+
+Windows warns about most files from the internet that aren't signed. The files are plain text, so you can right-click one and choose **Edit** to read it. If you are happy with it, choose **More info**, then **Run anyway**.
+
+</details>
+
+<details>
+<summary><b>I don't know what is missing</b></summary>
+
+Double-click **Check setup.bat**. It lists every part, and what is missing. It changes nothing. **Set up Video Studio.bat** then gets the missing parts.
+
+</details>
+
+<details>
+<summary><b>The page says "The app isn't running"</b></summary>
+
+Double-click **Start Video Studio.bat** again. If it doesn't start, the reason is in the minimized "Video Studio - App" window and in `logs\studio.log`.
+
+</details>
+
+<details>
+<summary><b>"ComfyUI is starting" for more than 2 minutes</b></summary>
+
+Double-click **Stop Video Studio.bat**, then start again.
+
+</details>
+
+<details>
+<summary><b>"The script writer isn't answering"</b></summary>
+
+Open Ollama from the Start menu, then press **Continue**. `ollama list` should show `qwen3.8:27b` and `qwen3-vl:8b-instruct`.
+
+</details>
+
+<details>
+<summary><b>"These model files aren't installed yet"</b></summary>
+
+Run **Set up Video Studio.bat** again. It gets missing files and finishes half-finished ones.
+
+</details>
+
+<details>
+<summary><b>The graphics card runs out of memory</b></summary>
+
+Close games, browsers with video, and other AI programs. Only 16 GB cards have been tested.
+
+</details>
+
+<details>
+<summary><b>A render failed, or the PC was restarted</b></summary>
+
+Press **Continue**. Finished pictures, lines and shots are kept.
+
+</details>
+
+<details>
+<summary><b>"Paused because the graphics card got hot"</b></summary>
+
+Nothing to do. It carries on by itself below 62°C. **Run cooler.bat** limits the card to 200 W until the next restart.
+
+</details>
+
+<details>
+<summary><b>A shot looks wrong</b></summary>
+
+Press **Redo shot** under it. The other shots stay. If it keeps going wrong, simplify the action: one person speaking, still hands, no pens or keys.
+
+</details>
+
+<details>
+<summary><b>Filming takes very long</b></summary>
+
+That is normal: each shot takes minutes. [Speed and heat](#speed-and-heat) has measured times.
+
+</details>
+
+<details>
+<summary><b>Something else</b></summary>
+
+Open an [issue](https://github.com/pranavsaigandikota/video-studio/issues/new) with the output of **Check setup.bat** and the end of `logs\studio.log`. Remove anything private first.
+
+</details>
+
+## Help out
+
+Found a bug or have an idea? [Open an issue](https://github.com/pranavsaigandikota/video-studio/issues/new). [CONTRIBUTING.md](CONTRIBUTING.md) says how to change the code. If Video Studio is useful to you, please star the repository. It helps other people find it.
 
 ## Licences
 
@@ -184,11 +405,14 @@ The code in this repository is under the [MIT licence](LICENSE): use and change 
 
 That does not cover the AI models. No models, films, personal photos or voices are in this repository. Each model has its own licence, so read them before you use or share anything.
 
-- **MiniMax H3** [does not allow](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) use in the US, the EU, the UK or South Korea, or showing what it makes there. That is why there is no finished film on this page. Without the H3 files, the app films with LTX-2.5.
+- **MiniMax H3** [does not allow](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) use in the US, the EU, the UK or South Korea, or showing what it makes there. That is why no H3 film is on this page. Without the H3 files, the app films with LTX-2.5, whose licence allows showing the result if you say that it was made with AI.
 - **LTX-2.5** and **DramaBox** use Lightricks' community licences. DramaBox is no longer maintained by its makers.
 
 If you share a film, say that it was made with AI.
 
 ## Similar projects
 
-[Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.
+- [WanGP](https://github.com/deepbeepmeep/WanGP) has a Showrunner that also goes from an idea to a film on your own card. It is much bigger, supports many more models and has far more users.
+- [Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.
+
+Video Studio is for you if you care most about what happens after the first take: it counts hands and people, looks at the lips in loud and quiet moments, films bad shots again, and publishes how often each check is right.
