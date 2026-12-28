@@ -18,7 +18,7 @@ Close games and other heavy graphics programs before you render.
 ### Run it cooler
 
 Double-click **Run cooler.bat** and press **Yes** when Windows asks about NVIDIA's tool. It limits the graphics card to 200 W until the PC restarts.
-On this PC filming then ran at 64 to 66°C instead of 73 to 74°C, and a short shot took about 15 minutes instead of 13. Games are limited too until you restart.
+On this PC filming then ran at 64 to 66°C instead of 73 to 74°C, and shots took about 15% longer. Games are limited too until you restart.
 
 ## Make a video from an idea
 
@@ -81,7 +81,7 @@ The script writer (Qwen 3.8, about two minutes per script) needs **Ollama**. Sta
 8. Watch it under **Your videos**. The shots are joined for you at the end.
 9. If one shot looks wrong, press **Redo shot** under it. The others stay as they are.
 
-Allow about 13 minutes for a 5-second shot (15 when it runs cooler), more for longer shots, and more again if some need another take. The app films with MiniMax H3, which kept people looking at each other in the side-by-side tests.
+Allow about 8 minutes for a 5-second shot, more for longer shots, and more again if some need another take. The app films with MiniMax H3, which kept people looking at each other in the side-by-side tests.
 
 MiniMax H3's licence does not cover use in the US, the EU, the UK or South Korea. It doesn't allow showing its films there either. For a film you want to put online, or if you use this PC there, film with LTX-2.5 instead: 1080p, about 6 to 8 minutes a shot. Close the app, then type this in PowerShell in the VideoStudio folder:
 
