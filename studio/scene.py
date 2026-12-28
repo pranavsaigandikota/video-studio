@@ -81,7 +81,7 @@ def still_graph(prompt, refs, size, seed, prefix):
     return g
 
 
-def shot_graph(still, prompt, seconds, seed, prefix, line=None, size=(WIDTH, HEIGHT), fast=False):
+def shot_graph(still, prompt, seconds, seed, prefix, line=None, size=(WIDTH, HEIGHT), fast=False, avoid=""):
     """Animates a still with speech and sound: a half-size pass with the full model, then a gentle 2x refine with the fast one.
     The full model decides the acting, and it keeps faces and mouths far steadier. `fast` skips it.
     `line` is a finished recording, exactly as long as the shot: it stays untouched and the lips follow it."""
@@ -98,7 +98,7 @@ def shot_graph(still, prompt, seconds, seed, prefix, line=None, size=(WIDTH, HEI
         "prep": node("LTXVPreprocess", image=["img", 0], img_compression=8),
         "pos": node("CLIPTextEncode", clip=["clip", 0], text=prompt),
         "neg": node("CLIPTextEncode", clip=["clip", 0],
-                    text=BAD),
+                    text=BAD + avoid),
         "cond": node("LTXVConditioning", positive=["pos", 0], negative=["neg", 0], frame_rate=float(FPS)),
         "guide": node("LTXVDualCFGGuider", model=["unet", 0], positive=["cond", 0], negative=["cond", 1],
                       video_cfg=1.0, audio_cfg=1.0),
@@ -632,16 +632,27 @@ class SceneJob:
             run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", filmed(seconds) / FPS, self.staged / "silence.wav"])
             follow = talk = self.staged / "silence.wav"
         shot = (still, self.film_prompt(k), seconds, self._seed(k, True), f"studio/{self.id}/raw_{k:03d}", follow.relative_to(INPUT).as_posix() if follow else None)
-        render(h3_graph(*shot, predict=not self.script.get("every_step") and offers("ForecastCache")) if h3_ready() else shot_graph(*shot), cancelled)
+        render(h3_graph(*shot, predict=not self.script.get("every_step") and offers("ForecastCache")) if h3_ready() else shot_graph(*shot, avoid=self._strangers(k)), cancelled)
         part = out.with_name(f"shot_{k:03d}.part.mp4")
         self.encode(folder, talk, seconds, part)
         part.replace(out)
         shutil.rmtree(folder, ignore_errors=True)
         return out
 
+    def _strangers(self, k):
+        return (", second person" if len(self._people(k)) == 1 else "") + ", another person entering the picture, stranger, crowd, film crew, light stand"
+
     def film_prompt(self, k):
         if not h3_ready():
-            return self._prompt(k)
+            # LTX films what it reads. "On a tripod" put a stand in the picture, and a close-up with "eye contact" and
+            # "at someone out of view" brought in a stranger to look at.
+            said, people = self._prompt(k).replace(", at someone out of view", ""), self._people(k)
+            said = said.replace("Static locked-off camera on a tripod.", "The camera is fixed: no zoom, no movement.")
+            if len(people) == 1:
+                who = self._describe(k, people[0])
+                said = re.sub(r'"[^"]*"|[^.!?"]*\beye contact\b[^.!?"]*[.!?]', lambda m: m[0] if m[0][0] == '"' else "", said)  # not in what they say
+                said += f" {who[0].upper()}{who[1:]} is alone in the picture from beginning to end."
+            return said if self._moving(k) else f"{said} The framing stays exactly as in the first frame until the end."
         return (f"{self.look} One continuous take from a single camera position. The framing stays exactly as in the first frame, "
                 f"with everyone in view until the end. {self._prompt(k)} No music.")
 
@@ -778,7 +789,8 @@ class SceneJob:
         found, talking = {}, checks.voices([c for k, c in clips.items() if not self.shots[k].get("lines")])
         for k, c in clips.items():
             cut = checks.jumps(c) + (["somebody talks in a silent shot"] if c in talking else [])  # worse than any single blemish
-            found[k] = (cut + list(looks[k]), len(looks[k]) + 3.0 * len(cut))
+            # a stranger walking in is worse than a small blemish, and used to win when the other take only had stiff lips
+            found[k] = (cut + list(looks[k]), sum(2.5 if "people instead of" in p else 1.0 for p in looks[k]) + 3.0 * len(cut))
         return found
 
     def _check_clips(self, stills, todo, cancelled, say):

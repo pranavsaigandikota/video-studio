@@ -8,9 +8,13 @@
 
 **[Download](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
 
-![Four opening pictures from one short film: two people at a café table, from different camera angles](docs/opening-pictures.jpg)
+[![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](docs/the-toaster.gif)](docs/the-toaster.mp4)
 
-*Opening pictures for "The Train", drawn by the app from a short screenplay. These are the still pictures each shot starts from, not frames of the finished film ([why](#licences)).*
+*"The Toaster", made with AI from five short sentences. [Watch it with sound](docs/the-toaster.mp4). One of its four shots was filmed again after a bug was fixed ([the whole story](#where-it-stands)).*
+
+**It throws away its own bad takes.** Here a stranger and a light stand walked into a close-up of one woman. The app noticed:
+
+![Left, rejected by the app: two people instead of one. Right, the take that was kept: the woman alone](docs/rejected-and-kept.jpg)
 
 ## Set it up
 
@@ -58,6 +62,10 @@ The setup is new. Its parts are tested, and all 44 download addresses were check
 **In:** anything from one sentence to a full screenplay. You can add people with a description, a photo and about 10 seconds of their voice. Lines in "quotes" are kept word for word, up to 14 words each. Everything you leave out is decided for you, or you can edit every shot before filming.
 
 **Out:** a full HD video, plus every clip and the script, in one folder per film.
+
+Every shot starts from a still picture. These four are for another film, "The Train":
+
+![Four opening pictures from one short film: two people at a café table, from different camera angles](docs/opening-pictures.jpg)
 
 Only use photos and voices of yourself or people who agreed. The app asks you to confirm that.
 
@@ -110,6 +118,8 @@ Most of the work was finding out why results looked fake. These are the problems
 | A shot cut to another view by itself | Long shots, and words that didn't match the opening picture | Shorter shots, long pauses trimmed, and a check for jumps |
 | The voice read its directions aloud ("This is flatly. It smells like a fire.") | Directions that began with "says" | They begin with "speaks", and stray words are cut off |
 | A story's photograph never appeared | The script forgot it, or the camera was too close | The script lists the objects that matter and keeps them in view |
+| A stranger and a light stand walked into a close-up (LTX-2.5) | It films what it reads: "on a tripod", "eye contact", "at someone out of view" | Those words are left out. On the two seeds that had failed, the stranger was gone |
+| The app kept a take with a stranger in it | Every mistake counted the same | An extra person now counts more than stiff lips |
 | A character mumbled in a silent shot | The video model makes its own sound when there is no line | A stricter instruction, a check, and a retake that follows silence |
 | The graphics driver logged errors | Programs were force-stopped at full load | `Stop Video Studio.bat` lets the current step finish first |
 
@@ -162,7 +172,12 @@ That is 1.75 times as fast. The two results are nearly the same picture (structu
 
 ## Where it stands
 
-Four short films of 15 to 30 seconds are finished. **None of them is fully hands-off yet.** The first was scripted by hand. The app wrote the other three from an idea or a screenplay, but in two of those, opening pictures or a camera angle were changed by hand before filming, and two needed stray words cut out afterwards. The causes were then fixed in the app. The newest fixes have been tested in parts, not yet in a full film.
+Five short films of 15 to 30 seconds are finished.
+
+- **The newest one, "The Toaster",** was made from five short sentences with nobody helping. The 17-second film took 58 minutes at 200 W with LTX-2.5, including four retakes the app ordered itself. Three of the four shots passed every check. In the close-up a stranger walked into every take, and the app said so under the shot. The cause was then fixed, and that one shot was filmed again.
+- **The four before it** needed help: the first was scripted by hand, two had opening pictures or a camera angle changed by hand, and two needed stray words cut out.
+
+What still went wrong in "The Toaster": a calendar appears on the wall between two shots, the toaster moves from the floor to the table, and the script ignored the wish that the woman gets the last word.
 
 **Works best:** two people talking in one room, all sitting or all standing.
 
@@ -199,7 +214,7 @@ Four short films of 15 to 30 seconds are finished. **None of them is fully hands
 app\ComfyUI_windows_portable\python_embeded\python.exe tests\run.py
 ```
 
-95 tests run in under half a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
+98 tests run in under half a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
 
 ### When something goes wrong
 
@@ -390,7 +405,7 @@ The code in this repository is under the [MIT licence](LICENSE): use and change 
 
 That does not cover the AI models. No models, films, personal photos or voices are in this repository. Each model has its own licence, so read them before you use or share anything.
 
-- **MiniMax H3** [does not allow](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) use in the US, the EU, the UK or South Korea, or showing what it makes there. That is why there is no finished film on this page. Without the H3 files, the app films with LTX-2.5.
+- **MiniMax H3** [does not allow](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) use in the US, the EU, the UK or South Korea, or showing what it makes there. That is why no H3 film is on this page. Without the H3 files, the app films with LTX-2.5, whose licence allows showing the result if you say that it was made with AI.
 - **LTX-2.5** and **DramaBox** use Lightricks' community licences. DramaBox is no longer maintained by its makers.
 
 If you share a film, say that it was made with AI.
