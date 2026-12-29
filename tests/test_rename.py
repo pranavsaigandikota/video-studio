@@ -13,7 +13,7 @@ SETUP = ROOT / "installer" / "FilmasticAI.iss"
 OLD = re.compile(r"video[ _-]?studio", re.I)
 # These explain the change or handle what an old install left behind
 MAY_SAY_IT = {"README.md", "CHANGELOG.md", "HOW TO USE.md", ".github/release-notes.md", ".github/workflows/tests.yml", "installer/FilmasticAI.iss",
-              "installer/test_update.ps1", "studio/engine.py", "tests/test_film.py", "tests/test_rename.py"}
+              "installer/test_update.ps1", "filmasticai/cli.py", "studio/engine.py", "tests/test_film.py", "tests/test_package.py", "tests/test_rename.py"}
 
 
 class Settings(unittest.TestCase):
@@ -55,7 +55,7 @@ class Update(unittest.TestCase):
 
     def test_the_old_name_is_only_where_it_is_needed(self):
         files = [p for p in ROOT.iterdir() if p.suffix in (".bat", ".md") or p.name == ".gitignore"]
-        files += [p for folder in (".github", "installer", "studio", "tests") for p in (ROOT / folder).rglob("*")
+        files += [p for folder in (".github", "filmasticai", "installer", "studio", "tests") for p in (ROOT / folder).rglob("*")
                   if p.suffix in (".py", ".html", ".json", ".txt", ".md", ".yml", ".iss", ".ps1")]
         found = {p.relative_to(ROOT).as_posix() for p in files if OLD.search(p.name) or OLD.search(p.read_text(encoding="utf-8"))}
         self.assertEqual(found - MAY_SAY_IT, set())

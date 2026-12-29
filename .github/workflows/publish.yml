@@ -1,0 +1,96 @@
+name: package
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install build twine
+      - run: python tests/test_package.py
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - run: unzip -l dist/*.whl
+      - name: The tag and the package have the same version
+        if: github.ref_type == 'tag'
+        run: test -f "dist/filmasticai-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/
+          if-no-files-found: error
+
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+        python: ["3.10", "3.13"]
+        include:
+          - os: ubuntu-latest
+            python: "3.13"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: dist
+      - run: python -m pip install dist/*.whl
+      - run: filmasticai --version && filmasticai setup --help
+      - name: It says that it needs Windows
+        if: runner.os != 'Windows'
+        run: |
+          if filmasticai setup 2> said.txt; then exit 1; fi
+          grep "only runs on Windows" said.txt
+      - name: A new install and an update, without the downloads
+        if: runner.os == 'Windows'
+        run: |
+          filmasticai setup "my films" --files-only --yes
+          test -f "my films/Start FilmasticAI.bat"
+          echo mine > "my films/studio/scripts/mine.json"
+          echo old > "my films/studio/server.py"
+          filmasticai setup --files-only --yes
+          test "$(cat "my films/studio/scripts/mine.json")" = mine
+          test "$(cat "my films/studio/server.py")" != old
+          if filmasticai start 2> said.txt; then exit 1; fi
+          grep "aren't there yet" said.txt
+
+  # Only for a version tag, and only once the repository variable PYPI_READY says that PyPI knows this repository.
+  # PyPI checks who is uploading by itself (Trusted Publishing), so no password or token is stored anywhere.
+  publish:
+    needs: [build, try]
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PYPI_READY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/filmasticai/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

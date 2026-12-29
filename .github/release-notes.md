@@ -4,7 +4,7 @@
 
 **To install:** download `FilmasticAI-Setup.exe` below and run it. It is not signed, so Windows may warn about an unknown publisher: choose **More info → Run anyway** if you trust this project. The setup then downloads the programs and the models (about 130 GB) and carries on where it stopped if you close it.
 
-**What changed:** only names, and what an update needs. [CHANGELOG.md](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/CHANGELOG.md) lists every version.
+**What changed in 0.2.1:** FilmasticAI is also a Python package now, for people who like the terminal. The app itself is the same. [CHANGELOG.md](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/CHANGELOG.md) lists every version.
 
 **Know before you start**
 

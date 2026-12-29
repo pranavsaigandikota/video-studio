@@ -47,7 +47,7 @@ Type: files; Name: "{autoprograms}\Video Studio\How to use Video Studio.lnk"
 Type: dirifempty; Name: "{autoprograms}\Video Studio"
 
 [Files]
-Source: "..\*"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\*"; DestDir: "{app}"; Excludes: "pyproject.toml"; Flags: ignoreversion
 Source: "..\studio\*"; DestDir: "{app}\studio"; Excludes: "__pycache__,sounds"; Flags: ignoreversion recursesubdirs
 Source: "..\tests\*"; DestDir: "{app}\tests"; Excludes: "__pycache__"; Flags: ignoreversion recursesubdirs
 Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs

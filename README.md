@@ -1,24 +1,24 @@
 # FilmasticAI
 
-*Previously Video Studio.* [What changes if you have it already](#coming-from-video-studio)
+*Previously Video Studio.* [What changes if you have it already](https://github.com/pranavsaigandikota/FilmasticAI#coming-from-video-studio)
 
 **Type a story idea, get a short film with voices, lip sync and sound. Everything runs on your own PC.** FilmasticAI writes the script, casts the people, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
 
 [![Tests](https://github.com/pranavsaigandikota/FilmasticAI/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pranavsaigandikota/FilmasticAI/actions/workflows/tests.yml)
 [![Release](https://img.shields.io/github/v/release/pranavsaigandikota/FilmasticAI)](https://github.com/pranavsaigandikota/FilmasticAI/releases/latest)
-[![MIT licence](https://img.shields.io/github/license/pranavsaigandikota/FilmasticAI)](LICENSE)
+[![MIT licence](https://img.shields.io/github/license/pranavsaigandikota/FilmasticAI)](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![Runs locally](https://img.shields.io/badge/runs-on%20your%20PC-2ea44f)
 
-**[Download for Windows](https://github.com/pranavsaigandikota/FilmasticAI/releases/latest/download/FilmasticAI-Setup.exe)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
+**[Download for Windows](https://github.com/pranavsaigandikota/FilmasticAI/releases/latest/download/FilmasticAI-Setup.exe)** · [Set it up](https://github.com/pranavsaigandikota/FilmasticAI#set-it-up) · [Your first film](https://github.com/pranavsaigandikota/FilmasticAI#your-first-film) · [How well the checks work](https://github.com/pranavsaigandikota/FilmasticAI#how-well-the-checks-work) · [Troubleshooting](https://github.com/pranavsaigandikota/FilmasticAI#troubleshooting)
 
-[![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](docs/the-toaster.gif)](https://github.com/pranavsaigandikota/FilmasticAI/raw/main/docs/the-toaster.mp4)
+[![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](https://raw.githubusercontent.com/pranavsaigandikota/FilmasticAI/main/docs/the-toaster.gif)](https://github.com/pranavsaigandikota/FilmasticAI/raw/main/docs/the-toaster.mp4)
 
-*"The Toaster", made with AI from five short sentences. [Download it with sound](https://github.com/pranavsaigandikota/FilmasticAI/raw/main/docs/the-toaster.mp4) (2 MB). One of its four shots was filmed again after a bug was fixed ([the whole story](#where-it-stands)).*
+*"The Toaster", made with AI from five short sentences. [Download it with sound](https://github.com/pranavsaigandikota/FilmasticAI/raw/main/docs/the-toaster.mp4) (2 MB). One of its four shots was filmed again after a bug was fixed ([the whole story](https://github.com/pranavsaigandikota/FilmasticAI#where-it-stands)).*
 
 **It throws away its own bad takes.** Here a stranger and a light stand walked into a close-up of one woman. The app noticed:
 
-![Left, rejected by the app: two people instead of one. Right, the take that was kept: the woman alone](docs/rejected-and-kept.jpg)
+![Left, rejected by the app: two people instead of one. Right, the take that was kept: the woman alone](https://raw.githubusercontent.com/pranavsaigandikota/FilmasticAI/main/docs/rejected-and-kept.jpg)
 
 ## Set it up
 
@@ -28,13 +28,25 @@ You need Windows 10 or 11, internet for the setup, and about 150 GB of free spac
 2. Leave the last box ticked. A setup window finds your graphics card, asks a few questions, and gets everything else: ComfyUI, ffmpeg, the voices, the checks, the script writer and the models.
 3. When it is done, open **FilmasticAI** from the Start menu, or double-click **Start FilmasticAI.bat** in the folder. Your browser opens the app.
 
+**Or with Python 3.10 or newer:**
+<!-- After the first upload to PyPI, delete the next line. -->
+*This way works as soon as version 0.2.1 is on PyPI.*
+
+```powershell
+pip install filmasticai
+filmasticai setup
+filmasticai start
+```
+
+`uv tool install filmasticai` and `pipx install filmasticai` work too. The setup asks for a folder, says how much it downloads, and waits for your yes. If you have FilmasticAI already, it uses that folder. There are also `filmasticai stop` and `filmasticai check`. To update, run `pip install -U filmasticai` and then `filmasticai setup --files-only`: your models, films, characters and settings stay.
+
 The download is about 130 GB, so it can take hours. You can close the window at any time: the next run carries on where it stopped. Every model file is compared with its known checksum.
 
 **What it asks**
 
 | Question | What to answer |
 |---|---|
-| Are you outside those places, and do you want H3 too? (43 GB) | MiniMax H3 films the most natural shots, but its [licence](#licences) leaves out the US, the EU, the UK and South Korea. Say no if you are there. |
+| Are you outside those places, and do you want H3 too? (43 GB) | MiniMax H3 films the most natural shots, but its [licence](https://github.com/pranavsaigandikota/FilmasticAI#licences) leaves out the US, the EU, the UK and South Korea. Say no if you are there. |
 | Do you want to swap people in your own videos? (27 GB) | Only for the second tool. You can run the setup again later. |
 | Your Hugging Face token | LTX-2.5 can only be downloaded after you accept its licence. The setup shows the address of that page and says where to make a read token. The token is used once and not saved. |
 
@@ -47,7 +59,7 @@ The download is about 130 GB, so it can take hours. You can close the window at 
 | NVIDIA with 6 GB or less | With only 4.7 GB of the card free, filming stopped with an error. [WanGP](https://github.com/deepbeepmeep/WanGP) supports small cards. |
 | AMD or Intel Arc | Not tested. The setup gets ComfyUI's version for your card, but the voices need NVIDIA. |
 
-[Which settings for which card](#which-settings-for-which-card) has the measurements.
+[Which settings for which card](https://github.com/pranavsaigandikota/FilmasticAI#which-settings-for-which-card) has the measurements.
 
 Every change to the setup is tried on a fresh Windows machine at GitHub: it installs FilmasticAI, downloads the programs, starts ComfyUI, lets the speech check listen to a recording, runs the tests, opens the app, and uninstalls it again. A second machine installs the last Video Studio release and updates it. Neither has a graphics card, so they skip the 130 GB of models and film nothing. All 44 download addresses are checked each time. If the setup stops on your PC, it says why. Please [open an issue](https://github.com/pranavsaigandikota/FilmasticAI/issues/new).
 
@@ -71,7 +83,7 @@ FilmasticAI is the same app under a new name. Run the new setup program over the
 4. Come back later. A draft of a 20-second film takes about half an hour on a 16 GB card, the best quality an hour or more.
 5. The film is under **Your videos** and in the `Finished videos` folder. If you don't like a shot, press **Redo shot** under it. The others stay.
 
-[HOW TO USE.md](HOW%20TO%20USE.md) explains your own characters, photos and voices, writing every shot yourself, camera angles, and swapping a person.
+[HOW TO USE.md](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/HOW%20TO%20USE.md) explains your own characters, photos and voices, writing every shot yourself, camera angles, and swapping a person.
 
 ## What goes in, what comes out
 
@@ -81,7 +93,7 @@ FilmasticAI is the same app under a new name. Run the new setup program over the
 
 Every shot starts from a still picture. These four are for another film, "The Train":
 
-![Four opening pictures from one short film: two people at a café table, from different camera angles](docs/opening-pictures.jpg)
+![Four opening pictures from one short film: two people at a café table, from different camera angles](https://raw.githubusercontent.com/pranavsaigandikota/FilmasticAI/main/docs/opening-pictures.jpg)
 
 Only use photos and voices of yourself or people who agreed. The app asks you to confirm that.
 
@@ -155,7 +167,7 @@ Each check was tried on real mistakes from earlier films and on mistakes made on
 | The wrong person in a role | **38 of 96** | 9 of 141 |
 | The same person twice | **1 of 5** | 0 of 51 |
 
-These numbers are flattering. All of the material came from this one PC, some limits were set using part of it, and small counts say little: 5 of 6 fits a true rate anywhere between 44% and 97%. The last two checks are weak. The wrong person is mostly missed when two people have similar hair, skin tone and sleeves, so look out for both yourself. [All ranges and misses](docs/evaluation.json), measured with `studio/evaluate.py`.
+These numbers are flattering. All of the material came from this one PC, some limits were set using part of it, and small counts say little: 5 of 6 fits a true rate anywhere between 44% and 97%. The last two checks are weak. The wrong person is mostly missed when two people have similar hair, skin tone and sleeves, so look out for both yourself. [All ranges and misses](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/docs/evaluation.json), measured with `studio/evaluate.py`.
 
 ### Choosing the video model
 
@@ -166,7 +178,7 @@ The same shots were filmed with both models, using the same recorded line. This 
 | Where people look | At each other | They drift towards the camera |
 | Skin and walls | Sharper | A bit softer |
 | Size | 1344x768 | 1920x1080 |
-| Time for a 5-second shot | About 13 minutes (8 with the [step prediction](#speed-and-heat) added later) | About 6 minutes |
+| Time for a 5-second shot | About 13 minutes (8 with the [step prediction](https://github.com/pranavsaigandikota/FilmasticAI#speed-and-heat) added later) | About 6 minutes |
 
 H3 looked more natural, so the app uses it when it is installed. LTX-2.5 is the fallback, and it also makes the laughs and room sounds.
 
@@ -256,6 +268,7 @@ What still went wrong in "The Toaster": a calendar appears on the wall between t
 | `studio/setup.py`, `files.json` | The setup, and every download with its version and checksum |
 | `studio/check_setup.py` | Says what is still missing on a computer |
 | `studio/stop_safely.py` | Closes everything without cutting off the graphics card mid-step |
+| `filmasticai/` | The `filmasticai` command: copies the app into a folder, then sets it up, starts, stops and checks it |
 | `studio/scripts/` | Example scripts. The `make_*.py` files write them |
 | `tests/` | Automated tests. They need ffmpeg, but no graphics card or models |
 
@@ -265,7 +278,7 @@ What still went wrong in "The Toaster": a calendar appears on the wall between t
 app\ComfyUI_windows_portable\python_embeded\python.exe tests\run.py
 ```
 
-106 tests run in under a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
+126 tests run in under a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
 
 ### When something goes wrong
 
@@ -347,7 +360,7 @@ A film takes an hour, so one small failure must not cost it. Each of these has a
 | Person swap | `umt5_xxl_fp8_e4m3fn_scaled`<br>`clip_vision_h`<br>`wan_2.1_vae` | `text_encoders`<br>`clip_vision`<br>`vae` | [Comfy-Org/Wan-2.1](https://huggingface.co/Comfy-Org/Wan-2.1) |
 | Person swap, fast mode | `lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16` | `loras` | [Kijai/WanVideo_comfy](https://huggingface.co/Kijai/WanVideo_comfy) |
 
-All files end in `.safetensors`. [studio/files.json](studio/files.json) has the exact versions, sizes and checksums.
+All files end in `.safetensors`. [studio/files.json](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/studio/files.json) has the exact versions, sizes and checksums.
 
 </details>
 
@@ -435,7 +448,7 @@ Press **Redo shot** under it. The other shots stay. If it keeps going wrong, sim
 <details>
 <summary><b>Filming takes very long</b></summary>
 
-That is normal: each shot takes minutes. [Speed and heat](#speed-and-heat) has measured times.
+That is normal: each shot takes minutes. [Speed and heat](https://github.com/pranavsaigandikota/FilmasticAI#speed-and-heat) has measured times.
 
 </details>
 
@@ -448,11 +461,11 @@ Open an [issue](https://github.com/pranavsaigandikota/FilmasticAI/issues/new) wi
 
 ## Help out
 
-Found a bug or have an idea? [Open an issue](https://github.com/pranavsaigandikota/FilmasticAI/issues/new). [CONTRIBUTING.md](CONTRIBUTING.md) says how to change the code. If FilmasticAI is useful to you, please star the repository. It helps other people find it.
+Found a bug or have an idea? [Open an issue](https://github.com/pranavsaigandikota/FilmasticAI/issues/new). [CONTRIBUTING.md](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/CONTRIBUTING.md) says how to change the code. If FilmasticAI is useful to you, please star the repository. It helps other people find it.
 
 ## Licences
 
-The code in this repository is under the [MIT licence](LICENSE): use and change it freely, and keep the copyright notice.
+The code in this repository is under the [MIT licence](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/LICENSE): use and change it freely, and keep the copyright notice.
 
 That does not cover the AI models. No models, films, personal photos or voices are in this repository. Each model has its own licence, so read them before you use or share anything.
 
@@ -468,4 +481,4 @@ If you share a film, say that it was made with AI.
 - [FramePack-Studio](https://github.com/FP-Studio/framepack-studio) runs on 8 GB and has a queue and LoRAs. It has no script, voices or checks.
 - [Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.
 
-If you want the most models, the smallest cards or Linux, use WanGP. What FilmasticAI adds is that its checks are measured: [the table](#how-well-the-checks-work) says how often each one is right and how often it raises a false alarm, including the two that are weak. I haven't found those numbers for any of the others.
+If you want the most models, the smallest cards or Linux, use WanGP. What FilmasticAI adds is that its checks are measured: [the table](https://github.com/pranavsaigandikota/FilmasticAI#how-well-the-checks-work) says how often each one is right and how often it raises a false alarm, including the two that are weak. I haven't found those numbers for any of the others.

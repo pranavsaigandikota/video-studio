@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "filmasticai"
+dynamic = ["version"]
+description = "Type a story idea, get a short film with voices, lip sync and sound. Runs on your own Windows PC with ComfyUI."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Pranavsai Gandikota" }]
+keywords = ["ai film", "ai video generator", "text to video", "story to video", "short film", "lip sync", "comfyui", "ltx-video", "minimax", "local ai", "ollama", "windows"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: GPU :: NVIDIA CUDA",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Operating System :: Microsoft :: Windows :: Windows 10",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Artistic Software",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/pranavsaigandikota/FilmasticAI"
+Documentation = "https://github.com/pranavsaigandikota/FilmasticAI/blob/main/HOW%20TO%20USE.md"
+Changelog = "https://github.com/pranavsaigandikota/FilmasticAI/blob/main/CHANGELOG.md"
+Issues = "https://github.com/pranavsaigandikota/FilmasticAI/issues"
+Source = "https://github.com/pranavsaigandikota/FilmasticAI"
+
+[project.scripts]
+filmasticai = "filmasticai.cli:main"
+
+# The app's own files travel inside the package, as filmasticai/files. Only what is listed here goes in, never a whole folder:
+# in an installed copy, studio, models and docs sit next to private photos and films.
+[tool.setuptools]
+packages = ["filmasticai", "filmasticai.files"]
+package-dir = { "filmasticai" = "filmasticai", "filmasticai.files" = "." }
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = { attr = "filmasticai.__version__" }
+
+[tool.setuptools.package-data]
+"filmasticai.files" = [
+    "Check setup.bat",
+    "Run cooler.bat",
+    "Set up FilmasticAI.bat",
+    "Start FilmasticAI.bat",
+    "Stop FilmasticAI.bat",
+    "CHANGELOG.md",
+    "HOW TO USE.md",
+    "LICENSE",
+    "README.md",
+    "docs/evaluation.json",
+    "studio/*.html",
+    "studio/*.json",
+    "studio/*.py",
+    "studio/*.txt",
+    "studio/scripts/*.json",
+    "tests/*.py",
+]

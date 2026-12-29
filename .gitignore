@@ -19,7 +19,11 @@
 !/tests/
 !/docs/
 !/studio/
+!/filmasticai/
+!/pyproject.toml
 __pycache__/
 *.pyc
 # made by the app on first use
 /studio/sounds/
+# only in a built package
+/filmasticai/files/

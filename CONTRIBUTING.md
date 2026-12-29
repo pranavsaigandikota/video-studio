@@ -24,6 +24,10 @@ The tests need ffmpeg on the PATH. We run them with Python 3.13. A small stand-i
 - If you change filming, compare speed and look with `studio/bench.py`.
 - Never add models, films, photos or voices of real people to the repository.
 
+## Release a version
+
+Write the new number in `filmasticai/__init__.py` and an entry for it in `CHANGELOG.md`; a test compares them. Push a tag with the same number, such as `v0.2.1`. That publishes the setup program on GitHub. The package goes to PyPI only if the repository variable `PYPI_READY` is `true`, because PyPI has to know this repository first. If it was set after the tag, run the `package` workflow again for that tag.
+
 ## Good places to start
 
 - Try the setup on a card with 8 or 12 GB, or on AMD or Intel, and write down what happens.

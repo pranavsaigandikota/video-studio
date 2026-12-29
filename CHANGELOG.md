@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- FilmasticAI is now also a Python package: `pip install filmasticai`, then `filmasticai setup`. The command also starts, stops and checks the app. It finds and updates an install from the setup program or from Video Studio, and asks before it replaces a file. The setup program still works as before.
+- The links and pictures in the readme work outside GitHub too.
+
 ## 0.2.0
 
 **Video Studio is now called FilmasticAI.** The app works as before.
