@@ -1,18 +1,20 @@
-# Video Studio
+# FilmasticAI
 
-**Type a story idea, get a short film with voices, lip sync and sound. Everything runs on your own PC.** Video Studio writes the script, casts the people, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
+*Previously Video Studio.* [What changes if you have it already](#coming-from-video-studio)
 
-[![Tests](https://github.com/pranavsaigandikota/video-studio/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pranavsaigandikota/video-studio/actions/workflows/tests.yml)
-[![Release](https://img.shields.io/github/v/release/pranavsaigandikota/video-studio)](https://github.com/pranavsaigandikota/video-studio/releases/latest)
-[![MIT licence](https://img.shields.io/github/license/pranavsaigandikota/video-studio)](LICENSE)
+**Type a story idea, get a short film with voices, lip sync and sound. Everything runs on your own PC.** FilmasticAI writes the script, casts the people, records the voices, films every shot, checks its own work, redoes bad takes and joins the result.
+
+[![Tests](https://github.com/pranavsaigandikota/FilmasticAI/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/pranavsaigandikota/FilmasticAI/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/pranavsaigandikota/FilmasticAI)](https://github.com/pranavsaigandikota/FilmasticAI/releases/latest)
+[![MIT licence](https://img.shields.io/github/license/pranavsaigandikota/FilmasticAI)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![Runs locally](https://img.shields.io/badge/runs-on%20your%20PC-2ea44f)
 
-**[Download for Windows](https://github.com/pranavsaigandikota/video-studio/releases/latest/download/Video-Studio-Setup.exe)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
+**[Download for Windows](https://github.com/pranavsaigandikota/FilmasticAI/releases/latest/download/FilmasticAI-Setup.exe)** · [Set it up](#set-it-up) · [Your first film](#your-first-film) · [How well the checks work](#how-well-the-checks-work) · [Troubleshooting](#troubleshooting)
 
-[![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](docs/the-toaster.gif)](https://github.com/pranavsaigandikota/video-studio/raw/main/docs/the-toaster.mp4)
+[![A short film in a repair shop: a woman says that her toaster pops the bread at 3 AM, and the repairman answers that it is a toaster, not a ghost](docs/the-toaster.gif)](https://github.com/pranavsaigandikota/FilmasticAI/raw/main/docs/the-toaster.mp4)
 
-*"The Toaster", made with AI from five short sentences. [Download it with sound](https://github.com/pranavsaigandikota/video-studio/raw/main/docs/the-toaster.mp4) (2 MB). One of its four shots was filmed again after a bug was fixed ([the whole story](#where-it-stands)).*
+*"The Toaster", made with AI from five short sentences. [Download it with sound](https://github.com/pranavsaigandikota/FilmasticAI/raw/main/docs/the-toaster.mp4) (2 MB). One of its four shots was filmed again after a bug was fixed ([the whole story](#where-it-stands)).*
 
 **It throws away its own bad takes.** Here a stranger and a light stand walked into a close-up of one woman. The app noticed:
 
@@ -22,9 +24,9 @@
 
 You need Windows 10 or 11, internet for the setup, and about 150 GB of free space (220 GB with every option). You also need a free Hugging Face account for one of the models, LTX-2.5.
 
-1. **[Download Video-Studio-Setup.exe](https://github.com/pranavsaigandikota/video-studio/releases/latest/download/Video-Studio-Setup.exe)** and run it. Choose a folder on a disk with enough space, best a fast SSD. The program is not signed, so Windows may warn about an unknown publisher: choose **More info → Run anyway** if you trust this project. Or [download the ZIP](https://github.com/pranavsaigandikota/video-studio/archive/refs/heads/main.zip), unpack it, and double-click **Set up Video Studio.bat**.
+1. **[Download FilmasticAI-Setup.exe](https://github.com/pranavsaigandikota/FilmasticAI/releases/latest/download/FilmasticAI-Setup.exe)** and run it. Choose a folder on a disk with enough space, best a fast SSD. The program is not signed, so Windows may warn about an unknown publisher: choose **More info → Run anyway** if you trust this project. Or [download the ZIP](https://github.com/pranavsaigandikota/FilmasticAI/archive/refs/heads/main.zip), unpack it, and double-click **Set up FilmasticAI.bat**.
 2. Leave the last box ticked. A setup window finds your graphics card, asks a few questions, and gets everything else: ComfyUI, ffmpeg, the voices, the checks, the script writer and the models.
-3. When it is done, open **Video Studio** from the Start menu, or double-click **Start Video Studio.bat** in the folder. Your browser opens the app.
+3. When it is done, open **FilmasticAI** from the Start menu, or double-click **Start FilmasticAI.bat** in the folder. Your browser opens the app.
 
 The download is about 130 GB, so it can take hours. You can close the window at any time: the next run carries on where it stopped. Every model file is compared with its known checksum.
 
@@ -47,7 +49,16 @@ The download is about 130 GB, so it can take hours. You can close the window at 
 
 [Which settings for which card](#which-settings-for-which-card) has the measurements.
 
-Every change to the setup is tried on a fresh Windows machine at GitHub: it installs Video Studio, downloads the programs, starts ComfyUI, lets the speech check listen to a recording, runs the tests, opens the app, and uninstalls it again. That machine has no graphics card, so it skips the 130 GB of models and films nothing. All 44 download addresses are checked each time. If the setup stops on your PC, it says why. Please [open an issue](https://github.com/pranavsaigandikota/video-studio/issues/new).
+Every change to the setup is tried on a fresh Windows machine at GitHub: it installs FilmasticAI, downloads the programs, starts ComfyUI, lets the speech check listen to a recording, runs the tests, opens the app, and uninstalls it again. A second machine installs the last Video Studio release and updates it. Neither has a graphics card, so they skip the 130 GB of models and film nothing. All 44 download addresses are checked each time. If the setup stops on your PC, it says why. Please [open an issue](https://github.com/pranavsaigandikota/FilmasticAI/issues/new).
+
+### Coming from Video Studio
+
+FilmasticAI is the same app under a new name. Run the new setup program over the old one. It finds your folder by itself, and your models, films, characters and scripts stay where they are.
+
+- The old shortcuts and the three old `.bat` files are replaced by new ones. If you pinned the old one to the taskbar, pin the new one.
+- If you unpacked the ZIP, copy the new files over the old ones and delete `Set up Video Studio.bat`, `Start Video Studio.bat` and `Stop Video Studio.bat`.
+- The folder keeps its name. Renaming it breaks the small Python environments inside.
+- `VIDEO_STUDIO_FILM_WITH` still works. The new name is `FILMASTIC_FILM_WITH`.
 
 ## Your first film
 
@@ -126,7 +137,7 @@ Most of the work was finding out why results looked fake. These are the problems
 | A stranger and a light stand walked into a close-up (LTX-2.5) | It films what it reads: "on a tripod", "eye contact", "at someone out of view" | Those words are left out. On the two seeds that had failed, the stranger was gone |
 | The app kept a take with a stranger in it | Every mistake counted the same | An extra person now counts more than stiff lips |
 | A character mumbled in a silent shot | The video model makes its own sound when there is no line | A stricter instruction, a check, and a retake that follows silence |
-| The graphics driver logged errors | Programs were force-stopped at full load | `Stop Video Studio.bat` lets the current step finish first |
+| The graphics driver logged errors | Programs were force-stopped at full load | `Stop FilmasticAI.bat` lets the current step finish first |
 
 ### How well the checks work
 
@@ -198,7 +209,7 @@ A draft is not ten times as fast, because filming is only part of the work. Of t
 | 8.6 GB | 1 min 45 s | 10 min 30 s |
 | 4.7 GB | Stopped with an error while loading the text model | Not tried |
 
-This says how ComfyUI copes when the card is short of room on a PC with 64 GB of memory. A real 8 GB card in a PC with 16 or 32 GB may be slower or run out, so please [report what you see](https://github.com/pranavsaigandikota/video-studio/issues/2).
+This says how ComfyUI copes when the card is short of room on a PC with 64 GB of memory. A real 8 GB card in a PC with 16 or 32 GB may be slower or run out, so please [report what you see](https://github.com/pranavsaigandikota/FilmasticAI/issues/2).
 
 **What to pick**
 
@@ -254,7 +265,7 @@ What still went wrong in "The Toaster": a calendar appears on the wall between t
 app\ComfyUI_windows_portable\python_embeded\python.exe tests\run.py
 ```
 
-101 tests run in under a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
+106 tests run in under a minute. A small stand-in for ComfyUI speaks the same web API and can be told to misbehave: answer late, forget a render, or report an error. One test makes a whole film with real ffmpeg, plants a bad take in it, and expects the app to notice, film it again and keep the good one.
 
 ### When something goes wrong
 
@@ -274,7 +285,7 @@ A film takes an hour, so one small failure must not cost it. Each of these has a
 
 ## Setting it up by hand
 
-`Set up Video Studio.bat` does all of this. These are the parts, for anyone who wants to place them or use an existing copy.
+`Set up FilmasticAI.bat` does all of this. These are the parts, for anyone who wants to place them or use an existing copy.
 
 <details>
 <summary><b>The steps</b></summary>
@@ -284,8 +295,8 @@ A film takes an hour, so one small failure must not cost it. Each of these has a
 3. Point ComfyUI at the `models` folder next to this readme. Save this as `extra_model_paths.yaml` in `app\ComfyUI_windows_portable\ComfyUI`, with your own path in the second line:
 
    ```yaml
-   videostudio:
-       base_path: C:/path/to/VideoStudio/models/
+   filmasticai:
+       base_path: C:/path/to/FilmasticAI/models/
        is_default: true
        checkpoints: checkpoints/
        clip_vision: clip_vision/
@@ -318,7 +329,7 @@ A film takes an hour, so one small failure must not cost it. Each of these has a
 
    Save [YuNet](https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx) as `tools\eyes\yunet.onnx`.
 9. Double-click **Check setup.bat**. It lists what is there and what is missing, and changes nothing.
-10. Double-click **Start Video Studio.bat**. The app opens at http://127.0.0.1:8191 and lists anything that is missing. It can only be reached from the same computer.
+10. Double-click **Start FilmasticAI.bat**. The app opens at http://127.0.0.1:8191 and lists anything that is missing. It can only be reached from the same computer.
 
 </details>
 
@@ -347,7 +358,7 @@ Click a problem to see the fix.
 <details>
 <summary><b>The setup stopped</b></summary>
 
-It says why. Fix that, for example a lost connection or a full disk, and double-click **Set up Video Studio.bat** again. It carries on where it stopped. If it says a page must be accepted first, open that page, sign in to Hugging Face, accept the licence there and run the setup again.
+It says why. Fix that, for example a lost connection or a full disk, and double-click **Set up FilmasticAI.bat** again. It carries on where it stopped. If it says a page must be accepted first, open that page, sign in to Hugging Face, accept the licence there and run the setup again.
 
 </details>
 
@@ -361,21 +372,21 @@ Windows warns about most files from the internet that aren't signed. The files a
 <details>
 <summary><b>I don't know what is missing</b></summary>
 
-Double-click **Check setup.bat**. It lists every part, and what is missing. It changes nothing. **Set up Video Studio.bat** then gets the missing parts.
+Double-click **Check setup.bat**. It lists every part, and what is missing. It changes nothing. **Set up FilmasticAI.bat** then gets the missing parts.
 
 </details>
 
 <details>
 <summary><b>The page says "The app isn't running"</b></summary>
 
-Double-click **Start Video Studio.bat** again. If it doesn't start, the reason is in the minimized "Video Studio - App" window and in `logs\studio.log`.
+Double-click **Start FilmasticAI.bat** again. If it doesn't start, the reason is in the minimized "FilmasticAI - App" window and in `logs\studio.log`.
 
 </details>
 
 <details>
 <summary><b>"ComfyUI is starting" for more than 2 minutes</b></summary>
 
-Double-click **Stop Video Studio.bat**, then start again.
+Double-click **Stop FilmasticAI.bat**, then start again.
 
 </details>
 
@@ -389,7 +400,7 @@ Open Ollama from the Start menu, then press **Continue**. `ollama list` should s
 <details>
 <summary><b>"These model files aren't installed yet"</b></summary>
 
-Run **Set up Video Studio.bat** again. It gets missing files and finishes half-finished ones.
+Run **Set up FilmasticAI.bat** again. It gets missing files and finishes half-finished ones.
 
 </details>
 
@@ -431,13 +442,13 @@ That is normal: each shot takes minutes. [Speed and heat](#speed-and-heat) has m
 <details>
 <summary><b>Something else</b></summary>
 
-Open an [issue](https://github.com/pranavsaigandikota/video-studio/issues/new) with the output of **Check setup.bat** and the end of `logs\studio.log`. Remove anything private first.
+Open an [issue](https://github.com/pranavsaigandikota/FilmasticAI/issues/new) with the output of **Check setup.bat** and the end of `logs\studio.log`. Remove anything private first.
 
 </details>
 
 ## Help out
 
-Found a bug or have an idea? [Open an issue](https://github.com/pranavsaigandikota/video-studio/issues/new). [CONTRIBUTING.md](CONTRIBUTING.md) says how to change the code. If Video Studio is useful to you, please star the repository. It helps other people find it.
+Found a bug or have an idea? [Open an issue](https://github.com/pranavsaigandikota/FilmasticAI/issues/new). [CONTRIBUTING.md](CONTRIBUTING.md) says how to change the code. If FilmasticAI is useful to you, please star the repository. It helps other people find it.
 
 ## Licences
 
@@ -457,4 +468,4 @@ If you share a film, say that it was made with AI.
 - [FramePack-Studio](https://github.com/FP-Studio/framepack-studio) runs on 8 GB and has a queue and LoRAs. It has no script, voices or checks.
 - [Filmworkbench](https://github.com/Mithoslol/Filmworkbench) and [ComfyUI Orchestrator](https://github.com/qhtvlq/comfyui_orchestrator) also go from an idea to a checked, joined film on your own computer.
 
-If you want the most models, the smallest cards or Linux, use WanGP. What Video Studio adds is that its checks are measured: [the table](#how-well-the-checks-work) says how often each one is right and how often it raises a false alarm, including the two that are weak. I haven't found those numbers for any of the others.
+If you want the most models, the smallest cards or Linux, use WanGP. What FilmasticAI adds is that its checks are measured: [the table](#how-well-the-checks-work) says how often each one is right and how often it raises a false alarm, including the two that are weak. I haven't found those numbers for any of the others.

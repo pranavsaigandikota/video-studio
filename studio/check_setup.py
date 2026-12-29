@@ -1,4 +1,4 @@
-"""Looks at this computer and says what Video Studio still needs. "Set up Video Studio.bat" gets it.
+"""Looks at this computer and says what FilmasticAI still needs. "Set up FilmasticAI.bat" gets it.
 
 It only looks. Nothing is installed, downloaded or changed."""
 import shutil
@@ -36,7 +36,7 @@ def answers(url):
 def graphics_card():
     found = first_line("nvidia-smi", "--query-gpu=name,memory.total,power.limit", "--format=csv,noheader,nounits").split(", ")
     if len(found) < 3:
-        return NOTE, "no NVIDIA graphics card found. Video Studio was only tested with one, and the voices need it"
+        return NOTE, "no NVIDIA graphics card found. FilmasticAI was only tested with one, and the voices need it"
     name, memory, power = found[0], float(found[1]) / 1024, found[2]
     return (GOOD if memory > 15 else NOTE), f"{name}, {memory:.0f} GB, power limit {power} W" + ("" if memory > 15 else ". Only tested with 16 GB, so filming is slower here and may run out of memory")
 
@@ -101,7 +101,7 @@ def main():
     for name, state, text in said:
         print(f"{state}  {name}: {text}")
     gone = sum(state == BAD for _, state, _ in said)
-    print(f"\n{gone} things are missing. Double-click \"Set up Video Studio.bat\" to get them." if gone else "\nEverything Video Studio needs is there.")
+    print(f"\n{gone} things are missing. Double-click \"Set up FilmasticAI.bat\" to get them." if gone else "\nEverything FilmasticAI needs is there.")
     return 1 if gone else 0
 
 

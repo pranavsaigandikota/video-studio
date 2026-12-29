@@ -1,7 +1,7 @@
 @echo off
-rem Says what Video Studio still needs on this computer. It only looks and changes nothing.
+rem Says what FilmasticAI still needs on this computer. It only looks and changes nothing.
 if not exist "%~dp0app\ComfyUI_windows_portable\python_embeded\python.exe" (
-  echo Nothing is installed yet. Double-click "Set up Video Studio.bat" first.
+  echo Nothing is installed yet. Double-click "Set up FilmasticAI.bat" first.
   pause
   exit /b 1
 )

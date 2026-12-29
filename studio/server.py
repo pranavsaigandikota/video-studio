@@ -1,4 +1,4 @@
-"""Video Studio: a small local app over ComfyUI. Only reachable from this computer."""
+"""FilmasticAI: a small local app over ComfyUI. Only reachable from this computer."""
 import asyncio
 import json
 import logging
@@ -459,7 +459,7 @@ def main():
     load()
     threading.Thread(target=work, daemon=True, name="queue").start()
     threading.Thread(target=watch_heat, daemon=True, name="heat").start()
-    web.run_app(make_app(), host="127.0.0.1", port=PORT, print=lambda *_: print(f"Video Studio is at http://127.0.0.1:{PORT}"))
+    web.run_app(make_app(), host="127.0.0.1", port=PORT, print=lambda *_: print(f"FilmasticAI is at http://127.0.0.1:{PORT}"))
 
 
 if __name__ == "__main__":

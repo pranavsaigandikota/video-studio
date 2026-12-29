@@ -4,15 +4,15 @@ Bug reports, ideas and code are welcome. We try to answer within a day or two.
 
 ## Report a problem
 
-Open an [issue](https://github.com/pranavsaigandikota/video-studio/issues/new) with the output of **Check setup.bat** and the end of `logs\studio.log`. Remove anything private first. If you ran the setup or made a film on a card other than an NVIDIA with 16 GB, please tell us how it went. That helps even if everything worked.
+Open an [issue](https://github.com/pranavsaigandikota/FilmasticAI/issues/new) with the output of **Check setup.bat** and the end of `logs\studio.log`. Remove anything private first. If you ran the setup or made a film on a card other than an NVIDIA with 16 GB, please tell us how it went. That helps even if everything worked.
 
 ## Change the code
 
 You need no graphics card and no models for most changes.
 
 ```
-git clone https://github.com/pranavsaigandikota/video-studio
-cd video-studio
+git clone https://github.com/pranavsaigandikota/FilmasticAI
+cd FilmasticAI
 pip install aiohttp
 python tests/run.py
 ```

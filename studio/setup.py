@@ -1,6 +1,6 @@
-"""Puts everything Video Studio needs in its own folder: ComfyUI, ffmpeg, the models, the voices and the checks.
+"""Puts everything FilmasticAI needs in its own folder: ComfyUI, ffmpeg, the models, the voices and the checks.
 
-"Set up Video Studio.bat" runs this. It can be stopped at any time: the next run skips what is there and carries on with half
+"Set up FilmasticAI.bat" runs this. It can be stopped at any time: the next run skips what is there and carries on with half
 finished downloads. files.json says where every file comes from, at a fixed version and with its checksum. Nothing is installed
 outside this folder, except Ollama and its models, and the small speech recogniser in the user's Hugging Face cache."""
 import argparse
@@ -73,9 +73,9 @@ def graphics_card():
 def about_the_card(maker, memory):
     if maker != "nvidia" or memory is None:
         return ("Setup goes on, but expect gaps: the voices need an NVIDIA card, and nobody has tried the films on this one yet. "
-                "Please tell us how it goes: https://github.com/pranavsaigandikota/video-studio/issues")
+                "Please tell us how it goes: https://github.com/pranavsaigandikota/FilmasticAI/issues")
     if memory < 15:
-        return "Video Studio was only tested with 16 GB. ComfyUI moves what doesn't fit to normal memory, so filming takes longer and may run out."
+        return "FilmasticAI was only tested with 16 GB. ComfyUI moves what doesn't fit to normal memory, so filming takes longer and may run out."
     return ""
 
 
@@ -100,7 +100,7 @@ def checksum(path, listed):
 
 
 def request(url, token=None, start=0, method="GET"):
-    req = urllib.request.Request(url, method=method, headers={"User-Agent": "video-studio-setup", **({"Range": f"bytes={start}-"} if start else {})})
+    req = urllib.request.Request(url, method=method, headers={"User-Agent": "filmasticai-setup", **({"Range": f"bytes={start}-"} if start else {})})
     if token and url.startswith("https://huggingface.co/"):
         req.add_unredirected_header("Authorization", f"Bearer {token}")  # never passed on to the storage server it points to
     return req
@@ -245,7 +245,7 @@ def comfy(card):
         archive.unlink()
     where = COMFY / "ComfyUI" / "extra_model_paths.yaml"
     if not where.exists():
-        where.write_text(f"videostudio:\n    base_path: {json.dumps((ROOT / 'models').as_posix() + '/', ensure_ascii=False)}\n    is_default: true\n"
+        where.write_text(f"filmasticai:\n    base_path: {json.dumps((ROOT / 'models').as_posix() + '/', ensure_ascii=False)}\n    is_default: true\n"
                          + "".join(f"    {name}: {name}/\n" for name in FOLDERS), encoding="utf-8")
 
 
@@ -342,7 +342,7 @@ def place(files):
 
 
 def main():
-    a = argparse.ArgumentParser(description="Sets up Video Studio in its own folder.")
+    a = argparse.ArgumentParser(description="Sets up FilmasticAI in its own folder.")
     a.add_argument("--yes", action="store_true", default=None, help="don't ask, take everything that needs no licence decision")
     a.add_argument("--programs-only", action="store_true", help="everything except the models")
     a.add_argument("--check-links", action="store_true", help="only see whether every download still exists")
@@ -354,7 +354,7 @@ def main():
 
     card = graphics_card()
     maker, name, memory, _ = card
-    print(f"Video Studio goes into {ROOT}\nGraphics card: {name}{f', {memory:.0f} GB' if memory else ''}")
+    print(f"FilmasticAI goes into {ROOT}\nGraphics card: {name}{f', {memory:.0f} GB' if memory else ''}")
     if said := about_the_card(maker, memory):
         print(said)
     parts = ["base", "voices"]
@@ -370,7 +370,7 @@ def main():
     print(f"\nStill to download: about {need:.0f} GB, plus up to 25 GB for the script writer. Free on this disk: {free:.0f} GB.")
     print("You can close this window at any time. The next run carries on where this one stopped.")
     if need > free - 10 and not a.programs_only:
-        raise Stop("That doesn't fit. Make room, or move the Video Studio folder to a bigger disk, and run the setup again.")
+        raise Stop("That doesn't fit. Make room, or move the FilmasticAI folder to a bigger disk, and run the setup again.")
     if not ask("Start?", True, a.yes):
         return 1
     steps = [("ComfyUI, which runs the models", lambda: comfy(card)), ("ffmpeg, which cuts the films", ffmpeg), ("The speech and lip checks", senses),

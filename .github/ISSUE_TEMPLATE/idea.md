@@ -1,6 +1,6 @@
 ---
 name: Idea
-about: Something Video Studio should do
+about: Something FilmasticAI should do
 labels: enhancement
 ---
 

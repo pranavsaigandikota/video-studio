@@ -1,14 +1,10 @@
-The first release with a setup program.
+**Video Studio is now called FilmasticAI.** The app works as before.
 
-**0.1.1** fixes the page: a script made with **Only write the script** now keeps its Draft choice, the side of each close-up and its seed when you press **Make the scene**.
+**If you have Video Studio:** close it, then run the new setup program over it. Your folder, models, films, characters and scripts stay. The old shortcuts and `.bat` files are replaced by new ones, so pin the new one if you had the old one on the taskbar.
 
-**To install:** download `Video-Studio-Setup.exe` below and run it. It is not signed, so Windows may warn about an unknown publisher: choose **More info → Run anyway** if you trust this project. The setup then downloads the programs and the models (about 130 GB) and carries on where it stopped if you close it.
+**To install:** download `FilmasticAI-Setup.exe` below and run it. It is not signed, so Windows may warn about an unknown publisher: choose **More info → Run anyway** if you trust this project. The setup then downloads the programs and the models (about 130 GB) and carries on where it stopped if you close it.
 
-**New since the first upload**
-
-- A **Draft** quality: 720p, about 2 minutes a shot on a 16 GB card instead of 4 to 12, and no retakes. An 18-second draft film took 27 minutes from idea to file; the best quality took 58. Cards with less than 16 GB start on Draft.
-- One setup program instead of putting ComfyUI, ffmpeg and the models together by hand.
-- Every change is installed, started and uninstalled on a fresh Windows machine before a release is built.
+**What changed:** only names, and what an update needs. [CHANGELOG.md](https://github.com/pranavsaigandikota/FilmasticAI/blob/main/CHANGELOG.md) lists every version.
 
 **Know before you start**
 

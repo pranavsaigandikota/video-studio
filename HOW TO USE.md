@@ -1,18 +1,18 @@
-# Video Studio: how to use it
+# FilmasticAI: how to use it
 
 Everything runs on this PC. Nothing you add or make is uploaded.
 
 ## Set it up, once
 
-Double-click **Set up Video Studio.bat** and answer its questions. It gets everything, which takes hours. If you close it, the next run carries on. **Check setup.bat** shows what is still missing.
+Double-click **Set up FilmasticAI.bat** and answer its questions. It gets everything, which takes hours. If you close it, the next run carries on. **Check setup.bat** shows what is still missing.
 
 ## Open it
 
-1. Open the `VideoStudio` folder.
-2. Double-click **Start Video Studio.bat**.
+1. Open the `FilmasticAI` folder. It is still called `VideoStudio` if you installed the app under its old name, Video Studio.
+2. Double-click **Start FilmasticAI.bat**.
 3. Your browser opens http://127.0.0.1:8191. Wait until the top of the page says **Ready**.
 
-Two small minimized windows stay open while it runs. To close the app, double-click **Stop Video Studio.bat**. Don't close the windows while a video is being made: cutting the graphics card off at full load made its driver log errors.
+Two small minimized windows stay open while it runs. To close the app, double-click **Stop FilmasticAI.bat**. Don't close the windows while a video is being made: cutting the graphics card off at full load made its driver log errors.
 Close games and other heavy graphics programs before you render.
 
 ### Run it cooler
@@ -54,7 +54,7 @@ It shows them lying on the table, not being put down or handed over: moving pict
 
 Good ideas are specific: "Two coworkers in a hardware shop argue about who keeps moving the ladder. Their quiet boss has been napping on the shelves. Dry humour."
 
-The script writer (Qwen 3.8 on a 16 GB card, one to five minutes per script) needs **Ollama**. Start Video Studio.bat opens it if it isn't running.
+The script writer (Qwen 3.8 on a 16 GB card, one to five minutes per script) needs **Ollama**. Start FilmasticAI.bat opens it if it isn't running.
 
 ## Make a scene by hand
 
@@ -85,10 +85,10 @@ The script writer (Qwen 3.8 on a 16 GB card, one to five minutes per script) nee
 
 Allow about 8 minutes for a 5-second shot, more for longer shots, and more again if some need another take. If MiniMax H3 is installed the app films with it, because it kept people looking at each other in the side-by-side tests. Otherwise it films with LTX-2.5.
 
-MiniMax H3's licence does not cover use in the US, the EU, the UK or South Korea. It doesn't allow showing its films there either. For a film you want to put online, or if you use this PC there, film with LTX-2.5 instead: 1080p, about 6 to 8 minutes a shot. Close the app, then type this in PowerShell in the VideoStudio folder:
+MiniMax H3's licence does not cover use in the US, the EU, the UK or South Korea. It doesn't allow showing its films there either. For a film you want to put online, or if you use this PC there, film with LTX-2.5 instead: 1080p, about 6 to 8 minutes a shot. Close the app, then type this in PowerShell in the FilmasticAI folder:
 
 ```powershell
-$env:VIDEO_STUDIO_FILM_WITH = "ltx"; & ".\Start Video Studio.bat"
+$env:FILMASTIC_FILM_WITH = "ltx"; & ".\Start FilmasticAI.bat"
 ```
 
 The next normal start uses H3 again.
@@ -130,8 +130,8 @@ A 4-second clip took about 7 minutes. The clip's own sound is kept.
 
 ## If something goes wrong
 
-- **"The app isn't running":** double-click Start Video Studio.bat again.
-- **"ComfyUI is starting" for over 2 minutes:** double-click **Stop Video Studio.bat**, then start again.
+- **"The app isn't running":** double-click Start FilmasticAI.bat again.
+- **"ComfyUI is starting" for over 2 minutes:** double-click **Stop FilmasticAI.bat**, then start again.
 - **A render failed or was stopped:** press **Continue**. Finished shots are kept.
 - **"Paused" because of heat:** nothing to do. If the graphics card stays at 82°C, the app stops and carries on by itself once it has cooled to 62°C.
 

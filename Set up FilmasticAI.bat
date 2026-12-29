@@ -1,9 +1,9 @@
 @echo off
-rem Gets everything Video Studio needs into this folder. Close it whenever you like: the next run carries on.
+rem Gets everything FilmasticAI needs into this folder. Close it whenever you like: the next run carries on.
 rem First it gets uv, a small program (17 MB) that brings its own Python, and then studio\setup.py does the rest.
 setlocal
 cd /d "%~dp0"
-title Video Studio setup
+title FilmasticAI setup
 set "UV=%~dp0tools\uv\uv.exe"
 set "UV_PYTHON_INSTALL_DIR=%~dp0tools\python"
 set "UV_CACHE_DIR=%~dp0tools\uv\cache"

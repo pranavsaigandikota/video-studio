@@ -39,6 +39,11 @@ class Cancelled(StudioError):
         super().__init__("Cancelled.")
 
 
+def setting(name):
+    """An option from the environment, such as FILMASTIC_FILM_WITH. The app was called Video Studio before, so the old VIDEO_STUDIO_ names still count."""
+    return os.environ.get(f"FILMASTIC_{name}") or os.environ.get(f"VIDEO_STUDIO_{name}", "")
+
+
 def missing_from(names):
     return [n for n in names if not (MODELS / n).exists()]
 
@@ -94,7 +99,7 @@ def call(path, payload=None, timeout=60):
     except urllib.error.HTTPError as e:
         raise StudioError(f"ComfyUI rejected the job: {e.read().decode(errors='replace')[:1200]}") from e
     except (OSError, http.client.HTTPException, ValueError) as e:  # refused, reset, timed out, or cut off halfway through the answer
-        raise Unreachable("ComfyUI isn't running. Start Video Studio again.") from e
+        raise Unreachable("ComfyUI isn't running. Start FilmasticAI again.") from e
 
 
 def _known(pid):

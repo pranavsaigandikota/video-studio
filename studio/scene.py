@@ -7,7 +7,6 @@ and clothes the same from shot to shot. The lines are recorded first (DramaBox),
 import json
 import logging
 import math
-import os
 import re
 import shutil
 import subprocess
@@ -17,7 +16,7 @@ from pathlib import Path
 
 import brain
 import checks
-from engine import BOX, INPUT, MODELS, NO_WINDOW, OUTPUT, ROOT, Cancelled, StudioError, clean_env, media, missing_from, node, offers, render, run, seconds_of, write_json
+from engine import BOX, INPUT, MODELS, NO_WINDOW, OUTPUT, ROOT, Cancelled, StudioError, clean_env, media, missing_from, node, offers, render, run, seconds_of, setting, write_json
 
 log = logging.getLogger("studio.scene")
 
@@ -162,9 +161,9 @@ SPECKS = ("format=yuv420p,split[sharp][copy];[copy]removegrain=m0=4:m1=0:m2=0[ca
 
 
 def h3_ready(draft=False):
-    """H3 films when it is installed, unless VIDEO_STUDIO_FILM_WITH=ltx asks for LTX-2.5, for example for a film that will be shown.
+    """H3 films when it is installed, unless FILMASTIC_FILM_WITH=ltx asks for LTX-2.5, for example for a film that will be shown.
     A draft is always LTX-2.5."""
-    return not draft and os.environ.get("VIDEO_STUDIO_FILM_WITH", "").lower() != "ltx" and all((MODELS / f).exists() for f in H3)
+    return not draft and setting("FILM_WITH").lower() != "ltx" and all((MODELS / f).exists() for f in H3)
 
 
 def filmed(seconds, draft=False):

@@ -35,7 +35,7 @@ class Setup(unittest.TestCase):
         self.studio.engine.close = lambda: None
         self.assertEqual(code, 1)
         for words in ("no NVIDIA graphics card", "ffmpeg and ffprobe not found", "ComfyUI portable isn't", "missing in models", "Ollama isn't answering", "DramaBox isn't complete",
-                      "won't be checked", "Set up Video Studio.bat"):
+                      "won't be checked", "Set up FilmasticAI.bat"):
             self.assertIn(words, said)
 
     def test_model_files_are_found_once_they_are_there(self):

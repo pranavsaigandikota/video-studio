@@ -206,8 +206,8 @@ class Shots(unittest.TestCase):
                 (Path(models) / f).parent.mkdir(parents=True, exist_ok=True)
                 (Path(models) / f).touch()
             with mock.patch.object(scene, "MODELS", Path(models)):
-                for wish, wanted in (("", True), ("LTX", False)):
-                    with mock.patch.dict(os.environ, {"VIDEO_STUDIO_FILM_WITH": wish}):
+                for new, old, wanted in (("", "", True), ("LTX", "", False), ("", "ltx", False), ("h3", "ltx", True)):  # the old name still counts
+                    with mock.patch.dict(os.environ, {"FILMASTIC_FILM_WITH": new, "VIDEO_STUDIO_FILM_WITH": old}):
                         self.assertEqual(H3_READY(), wanted)
 
     def test_the_other_model_is_not_told_about_things_it_would_film(self):

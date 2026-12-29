@@ -43,13 +43,13 @@ jobs:
         shell: pwsh
         run: |
           $version = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.0.0" }
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe" /Q "/DAppVersion=$version" installer\VideoStudio.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe" /Q "/DAppVersion=$version" installer\FilmasticAI.iss
       - uses: actions/upload-artifact@v4
         with:
-          name: Video-Studio-Setup
-          path: dist/Video-Studio-Setup.exe
+          name: FilmasticAI-Setup
+          path: dist/FilmasticAI-Setup.exe
 
-  # A computer that never had Video Studio, ComfyUI or uv
+  # A computer that never had FilmasticAI, ComfyUI or uv
   clean-install:
     needs: installer
     runs-on: windows-latest
@@ -60,14 +60,35 @@ jobs:
           sparse-checkout: installer
       - uses: actions/download-artifact@v4
         with:
-          name: Video-Studio-Setup
+          name: FilmasticAI-Setup
           path: out
       - shell: powershell
-        run: ./installer/test_clean_install.ps1 -Setup out/Video-Studio-Setup.exe
+        run: ./installer/test_clean_install.ps1 -Setup out/FilmasticAI-Setup.exe
+
+  # Somebody who has the last release from when the app was called Video Studio, and installs this one over it
+  update:
+    needs: installer
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: installer
+      - uses: actions/download-artifact@v4
+        with:
+          name: FilmasticAI-Setup
+          path: out
+      - shell: powershell
+        run: |
+          gh release download v0.1.1 --repo $env:GITHUB_REPOSITORY --pattern Video-Studio-Setup.exe --dir old
+          if ($LASTEXITCODE) { throw "The old release could not be downloaded" }
+          ./installer/test_update.ps1 -Old old/Video-Studio-Setup.exe -New out/FilmasticAI-Setup.exe
 
   # Pushing a tag such as v1.0.0 publishes the installer that the jobs above built and tested
   release:
-    needs: [tests, clean-install]
+    needs: [tests, clean-install, update]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -78,9 +99,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: Video-Studio-Setup
+          name: FilmasticAI-Setup
           path: out
       - run: |
           cp .github/release-notes.md notes.md
-          printf '\n**SHA-256** `%s`\n' "$(sha256sum out/Video-Studio-Setup.exe | cut -d' ' -f1)" >> notes.md
-          gh release create "$GITHUB_REF_NAME" out/Video-Studio-Setup.exe --verify-tag --latest --title "Video Studio $GITHUB_REF_NAME" --notes-file notes.md
+          printf '\n**SHA-256** `%s`\n' "$(sha256sum out/FilmasticAI-Setup.exe | cut -d' ' -f1)" >> notes.md
+          gh release create "$GITHUB_REF_NAME" out/FilmasticAI-Setup.exe --verify-tag --latest --title "FilmasticAI $GITHUB_REF_NAME" --notes-file notes.md

@@ -1,6 +1,6 @@
-# A computer that has never had Video Studio: install it, get every program it needs, look whether they work, uninstall.
+# A computer that has never had FilmasticAI: install it, get every program it needs, look whether they work, uninstall.
 # Only the models are left out, because of their size. Their addresses and checksums are looked up instead.
-param([Parameter(Mandatory)] [string] $Setup, [string] $Dir = "C:\Video Studio's test")
+param([Parameter(Mandatory)] [string] $Setup, [string] $Dir = "C:\FilmasticAI's test")
 $ErrorActionPreference = "Stop"
 $python = "$Dir\app\ComfyUI_windows_portable\python_embeded\python.exe"
 
@@ -13,13 +13,13 @@ function Invoke-Checked([string] $What, [scriptblock] $Run) {
     Write-Host ("   ok, {0:n0} s" -f ((Get-Date) - $began).TotalSeconds)
 }
 
-Invoke-Checked "Install" { $p = Start-Process $Setup "/VERYSILENT /SUPPRESSMSGBOXES /DIR=`"$Dir`" /LOG=`"$env:TEMP\vs-install.log`"" -Wait -PassThru; $global:LASTEXITCODE = $p.ExitCode }
+Invoke-Checked "Install" { $p = Start-Process $Setup "/VERYSILENT /SUPPRESSMSGBOXES /DIR=`"$Dir`" /LOG=`"$env:TEMP\filmasticai-install.log`"" -Wait -PassThru; $global:LASTEXITCODE = $p.ExitCode }
 Set-Location $Dir
-Invoke-Checked "Every download is still there" { & ".\Set up Video Studio.bat" --check-links }
-Invoke-Checked "Get the programs" { & ".\Set up Video Studio.bat" --programs-only --yes }
+Invoke-Checked "Every download is still there" { & ".\Set up FilmasticAI.bat" --check-links }
+Invoke-Checked "Get the programs" { & ".\Set up FilmasticAI.bat" --programs-only --yes }
 Invoke-Checked "A second run has nothing left to do" {
     $began = Get-Date
-    & ".\Set up Video Studio.bat" --programs-only --yes
+    & ".\Set up FilmasticAI.bat" --programs-only --yes
     if (((Get-Date) - $began).TotalSeconds -gt 120) { throw "The second run did work again" }
 }
 Invoke-Checked "ComfyUI starts, and knows the models folder" {

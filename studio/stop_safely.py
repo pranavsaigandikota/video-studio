@@ -1,4 +1,4 @@
-"""Closes Video Studio without cutting the graphics card off in the middle of its work.
+"""Closes FilmasticAI without cutting the graphics card off in the middle of its work.
 
 Force-stopping the video engine at full load made the NVIDIA driver log an error both times it happened. So: ask the running
 video to stop, wait until the engine is idle, let it empty the card's memory, and only then close the two programs.
@@ -54,4 +54,4 @@ talk(ENGINE + "/free", {"unload_models": True, "free_memory": True})
 time.sleep(5)
 closed = shell(closing(Path(__file__).resolve().parent.parent))
 print(closed or "Nothing was running.")
-print("Video Studio is closed. Press Continue on a stopped video next time to carry on." if closed or not state["jobs"] else "Close the two Video Studio windows yourself.")
+print("FilmasticAI is closed. Press Continue on a stopped video next time to carry on." if closed or not state["jobs"] else "Close the two FilmasticAI windows yourself.")
